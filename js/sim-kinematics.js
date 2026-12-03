@@ -45,7 +45,7 @@ PHYS.createKinSim = function (root, opts) {
       <div class="sim-stage">
         <div class="canvas-wrap"><canvas data-c="track" aria-label="מסלול אופקי עם הגוף הנע"></canvas></div>
         <div class="scrubber">
-          <span class="btn-row" style="flex-wrap:nowrap"><button type="button" class="btn btn-sm btn-primary" data-act="play" aria-label="הפעלה">▶ הפעלה</button><button type="button" class="btn btn-sm" data-act="reset" aria-label="איפוס לזמן אפס">↺ איפוס</button></span>
+          <span class="btn-row" style="flex-wrap:nowrap"><button type="button" class="btn btn-sm btn-primary" data-act="play" aria-label="הפעלה">${PHYS.icon("play")} הפעלה</button><button type="button" class="btn btn-sm" data-act="reset" aria-label="איפוס לזמן אפס">${PHYS.icon("reset")} איפוס</button></span>
           <input type="range" min="0" max="${T}" step="0.01" value="0" data-act="scrub" aria-label="ציר זמן">
           <output data-o="t">t = 0.00 s</output>
         </div>
@@ -399,6 +399,11 @@ PHYS.createKinSim = function (root, opts) {
       const row = el.closest(".slider-row, .toggle");
       if (row) { row.classList.add("is-locked"); row.title = "נעול בתרגיל הזה"; }
     });
+    // a control group with nothing left to change is just clutter
+    root.querySelectorAll(".control-group").forEach((g) => {
+      const ins = g.querySelectorAll("input, button[data-mode]");
+      g.classList.toggle("all-locked", ins.length > 0 && [...ins].every((i) => i.disabled));
+    });
   }
   function getState() {
     const ts = stopTime();
@@ -415,7 +420,7 @@ PHYS.createKinSim = function (root, opts) {
   function setPlaying(p) {
     const was = s.playing;
     s.playing = p;
-    playBtn.textContent = p ? "⏸ עצירה" : s.t >= T ? "↺ מההתחלה" : "▶ הפעלה";
+    playBtn.innerHTML = p ? PHYS.icon("pause") + " עצירה" : s.t >= T ? PHYS.icon("reset") + " מההתחלה" : PHYS.icon("play") + " הפעלה";
     playBtn.setAttribute("aria-label", p ? "השהיה" : "הפעלה");
     if (p && !was) { last = performance.now(); requestAnimationFrame(tick); }
   }

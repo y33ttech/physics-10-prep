@@ -1,21 +1,22 @@
 <!doctype html>
-<html lang="he" dir="rtl" data-theme="dark">
+<html lang="he" dir="rtl" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>פיזיקה י' – וקטורים וקינמטיקה</title>
-  <meta name="description" content="אתר לימוד אינטראקטיבי בפיזיקה לכיתה י': וקטורים, תנועה שוות מהירות ותנועה שוות תאוצה.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f172a'/%3E%3Cpath d='M6 24 L24 8' stroke='%2322d3ee' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M16 8 L24 8 L24 16' fill='none' stroke='%2322d3ee' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <title>מעבדת פיזיקה – כיתה י'</title>
+  <meta name="description" content="קורס אינטראקטיבי בפיזיקה לכיתה י': וקטורים, תנועה שוות מהירות ותנועה שוות תאוצה – בשיעורים קצרים עם סימולציות.">
+  <meta name="theme-color" content="#f5f1e8">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231c2230'/%3E%3Cpath d='M7 24 L22 9' stroke='%23ffd84d' stroke-width='3.2' stroke-linecap='round'/%3E%3Cpath d='M14 9 H22 V17' fill='none' stroke='%23ffd84d' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&family=Secular+One&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-  <link rel="stylesheet" href="styles/custom.css?v=5e0e17dd">
+  <link rel="stylesheet" href="styles/custom.css?v=cc6c4535">
 
-  <!-- Theme before paint (avoids a flash) -->
+  <!-- Before first paint: hide the static copy and apply the saved theme -->
   <script>
-    document.documentElement.classList.add('js'); // hides the static copy before first paint
+    document.documentElement.classList.add('js');
     try {
       var t = localStorage.getItem('phys10-theme');
       if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
@@ -27,36 +28,33 @@
 
   <header class="topbar">
     <div class="topbar-inner">
-      <a class="brand" href="#home">
+      <a class="brand" href="#home" aria-label="מעבדת פיזיקה – דף הבית">
         <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 32 32" width="28" height="28"><path d="M6 24 L24 8" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M16 8 L24 8 L24 16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <svg viewBox="0 0 32 32" width="22" height="22"><path d="M7 24 L22 9" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/><path d="M14 9 H22 V17" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </span>
-        <span class="brand-text">פיזיקה י'<small>וקטורים וקינמטיקה</small></span>
+        <span class="brand-text">מעבדת פיזיקה<small>כיתה י' · וקטורים וקינמטיקה</small></span>
       </a>
 
-      <div class="progress-wrap" title="ההתקדמות נשמרת בדפדפן הזה">
-        <div class="progress-label"><span id="progress-text">שיעורים 0/12 · נושאים שנמדדו 0/13</span></div>
-        <div class="progress-track" role="progressbar" aria-label="התקדמות" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar">
-          <div class="progress-fill" id="progress-fill"></div>
-        </div>
-      </div>
+      <nav class="tabs" aria-label="פרקים">
+        <a href="#home" data-route="home">בית</a>
+        <a href="#vectors" data-route="vectors"><span class="tab-num">1</span> וקטורים</a>
+        <a href="#velocity" data-route="velocity"><span class="tab-num">2</span> מהירות קבועה</a>
+        <a href="#acceleration" data-route="acceleration"><span class="tab-num">3</span> תאוצה קבועה</a>
+      </nav>
 
       <div class="topbar-actions">
+        <div class="progress-wrap" title="ההתקדמות נשמרת בדפדפן הזה">
+          <span class="progress-label" id="progress-text">שיעורים 0/12 · נושאים שנמדדו 0/13</span>
+          <div class="progress-track" role="progressbar" aria-label="שיעורים שהושלמו" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+        </div>
         <button class="icon-btn" id="formula-btn" type="button" aria-haspopup="dialog" aria-controls="formula-drawer">
-          <span aria-hidden="true">∑</span><span class="btn-label">דף נוסחאות</span>
+          <svg class="icon" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 5H6l6 7-6 7h12"/></svg><span class="btn-label">נוסחאות</span>
         </button>
-        <button class="icon-btn" id="theme-btn" type="button" aria-label="החלפת מצב בהיר/כהה">
-          <span class="theme-icon" aria-hidden="true">☀</span>
-        </button>
+        <button class="icon-btn" id="theme-btn" type="button" aria-label="החלפת מצב בהיר/כהה"></button>
       </div>
     </div>
-
-    <nav class="tabs" aria-label="מודולים">
-      <a href="#home" data-route="home">בית</a>
-      <a href="#vectors" data-route="vectors"><span class="tab-num">1</span> וקטורים</a>
-      <a href="#velocity" data-route="velocity"><span class="tab-num">2</span> מהירות קבועה</a>
-      <a href="#acceleration" data-route="acceleration"><span class="tab-num">3</span> תאוצה קבועה</a>
-    </nav>
   </header>
 
   <main id="main" tabindex="-1">
@@ -83,7 +81,7 @@
   <article><h4>חיסור: להפוך ולחבר</h4><p><em>מה זה בכלל A פחות B – ואיך לא להתבלבל</em></p><p><strong>הבעיה:</strong> מכונית נסעה צפונה ב-$10\text{ m/s}$, ואחרי סיבוב היא נוסעת מזרחה ב-$10\text{ m/s}$. גודל המהירות לא השתנה – <strong>אז האם המהירות השתנתה?</strong> כדי לענות צריך לחסר וקטורים: $\Delta\vec{v}=\vec{v}_2-\vec{v}_1$.</p><ol><li><p><strong>נחשו:</strong> $\vec{A}=(3,0)$ ו-$\vec{B}=(0,2)$. לאן מצביע $\vec{A}-\vec{B}$?</p><ol type="a"><li>ימינה ולמעלה</li><li>ימינה ולמטה</li><li>שמאלה ולמעלה</li><li>שמאלה ולמטה</li></ol><details><summary>התשובה</summary><p>$-\vec{B}=(0,-2)$ מצביע למטה. $\vec{A}+(-\vec{B})=(3,-2)$: ימינה ולמטה.</p></details></li><li><p><strong>בסימולציה:</strong> הקו המקווקו הוא $-\vec{B}$: אותו אורך, כיוון הפוך. הוא זז לראש של $\vec{A}$, והשקול הוא $\vec{A}-\vec{B}$. גררו את $\vec{B}$ – שימו לב ש-$-\vec{B}$ תמיד הפוך לו.</p></li><li><h5>למה "להפוך ולחבר"?</h5><p>$\vec{A}-\vec{B}$ עונה על השאלה: <strong>מה צריך להוסיף ל-$\vec{B}$ כדי להגיע ל-$\vec{A}$?</strong> כי $\vec{B}+(\vec{A}-\vec{B})=\vec{A}$.</p>
             <p>ברכיבים זה פשוט: $R_x=A_x-B_x$, $R_y=A_y-B_y$. <strong>זהירות עם מינוס של מינוס:</strong> אם $B_x=-1$ אז $A_x-B_x=A_x+1$.</p>
             <p>ובחזרה למכונית: $\Delta\vec{v}=(10,0)-(0,10)=(10,-10)$, וגודלו $\approx14\text{ m/s}$. המהירות <strong>השתנתה</strong>, למרות שהמד לא זז – כי הכיוון השתנה.</p></li><li><p><strong>אתגר בסימולציה:</strong> $\vec{A}=(2,3)$ קבוע. בחרו $\vec{B}$ כך ש-$\vec{A}-\vec{B}=(5,1)$.</p><details><summary>רמז</summary><p>אם $\vec{A}-\vec{B}=\vec{R}$, אז $\vec{B}=\vec{A}-\vec{R}$.</p></details></li><li><p><strong>בדקו את עצמכם:</strong> בנו את $\vec{R}=\vec{A}-\vec{B}$: גררו את החץ הירוק (או הקלידו את הרכיבים).</p></li><li><p><strong>בדקו את עצמכם:</strong> נתון $\vec{A}=(3,4)$ ו-$\vec{B}=(-1,2)$. מה הגודל של $\vec{A}-\vec{B}$? (עגלו לשתי ספרות)</p></li></ol><p><strong>מה למדנו:</strong> $\vec{A}-\vec{B}=\vec{A}+(-\vec{B})$: הופכים את $\vec{B}$ ומחברים. בדיקה מהירה: $\vec{A}-\vec{B}$ הוא החץ <strong>מהראש של $\vec{B}$ אל הראש של $\vec{A}$</strong>.</p></article>
-  <article><h4>רכיבים וזוויות</h4><p><em>לפרק כוח אלכסוני לקדימה ולמעלה – ובחזרה</em></p><p><strong>הבעיה:</strong> מושכים מזוודה בידית בכוח של $20\text{ N}$, בזווית $30^\circ$ מעל הרצפה. <strong>כמה מהכוח באמת מושך קדימה?</strong></p><ol><li><p><strong>נחשו:</strong> איזה חלק מ-$20\text{ N}$ מושך את המזוודה קדימה?</p><ol type="a"><li>כל ה-$20\text{ N}$</li><li>יותר מ-$10\text{ N}$ אבל פחות מ-$20$</li><li>בדיוק $10\text{ N}$</li><li>פחות מ-$10\text{ N}$</li></ol><details><summary>התשובה</summary><p>$F_x=20\cos30^\circ\approx17.3\text{ N}$ קדימה. השאר "הולך" למעלה: $F_y=20\sin30^\circ=10\text{ N}$. זווית קטנה ⇐ רוב הכוח קדימה.</p></details></li><li><p><strong>בסימולציה:</strong> כל וקטור אלכסוני הוא סכום של רכיב אופקי ורכיב אנכי. כאן $\vec{R}=(4,3)$ בנוי מ-$(4,0)$ ועוד $(0,3)$. בטבלה: $|\vec{R}|=5$ והזווית $\approx36.9^\circ$.</p></li><li><h5>פירוק והרכבה</h5><p>וקטור בגודל $A$ בזווית $\theta$ מציר $x$ החיובי:</p>
+  <article><h4>רכיבים וזוויות</h4><p><em>לפרק כוח אלכסוני לקדימה ולמעלה – ובחזרה</em></p><p><strong>הבעיה:</strong> מושכים מזוודה בידית בכוח של $20\text{ N}$, בזווית $30^\circ$ מעל הרצפה. <strong>כמה מהכוח באמת מושך קדימה?</strong></p><ol><li><p><strong>נחשו:</strong> איזה חלק מ-$20\text{ N}$ מושך את המזוודה קדימה?</p><ol type="a"><li>כל ה-$20\text{ N}$</li><li>יותר מ-$10\text{ N}$ אבל פחות מ-$20$</li><li>בדיוק $10\text{ N}$</li><li>פחות מ-$10\text{ N}$</li></ol><details><summary>התשובה</summary><p>$F_x=20\cos30^\circ\approx17.3\text{ N}$ קדימה. השאר "הולך" למעלה: $F_y=20\sin30^\circ=10\text{ N}$. זווית קטנה ⇐ רוב הכוח קדימה.</p></details></li><li><p><strong>בסימולציה:</strong> הכוח ($20\text{ N}$, החץ הירוק) הוא היתר של משולש ישר-זווית. הניצב <strong>האופקי</strong> (כחול) הוא החלק שמושך קדימה: $20\cos30^\circ\approx17.3$. הניצב <strong>האנכי</strong> (ורוד) הוא החלק שמרים: $20\sin30^\circ=10$. סובבו את הזווית: ב-$0^\circ$ כל הכוח קדימה, ב-$90^\circ$ כולו למעלה. <strong>למה $\cos$?</strong> כי $\cos\theta$ = הניצב <em>שליד</em> הזווית חלקי היתר – והניצב שליד הזווית הוא בדיוק הרכיב האופקי. ($\sin\theta$ = הניצב <em>שמול</em> הזווית חלקי היתר.)</p></li><li><h5>פירוק והרכבה</h5><p>וקטור בגודל $A$ בזווית $\theta$ מציר $x$ החיובי:</p>
             <div class="f-tex">$A_x=A\cos\theta,\qquad A_y=A\sin\theta$</div>
             <p>ובחזרה מרכיבים לגודל וזווית: $A=\sqrt{A_x^2+A_y^2}$ ו-$\tan\theta=\frac{A_y}{A_x}$.</p>
             <p><strong>מלכודת הרביע:</strong> המחשבון לא יודע באיזה רביע הווקטור. $(-3,3)$ ו-$(3,-3)$ נותנים שניהם $\tan\theta=-1$! מסתכלים על הסימנים: $x&lt;0,\,y>0$ ⇐ רביע שני ⇐ $\theta=135^\circ$.</p></li><li><p><strong>אתגר בסימולציה:</strong> גררו את $\vec{A}$ כך שאורכו יהיה <strong>בדיוק $5$</strong>, ושני הרכיבים שלו <strong>שונים מאפס</strong> (לא על הצירים).</p><details><summary>רמז</summary><p>חפשו שני מספרים שלמים שסכום הריבועים שלהם $25$.</p></details></li><li><p><strong>בדקו את עצמכם:</strong> וקטור בגודל $20$ יחידות יוצא בזווית $30^\circ$ מעל ציר $x$ החיובי. מהו הרכיב $A_y$?</p></li><li><p><strong>אתגר בסימולציה:</strong> גררו את $\vec{A}$ כך שהזווית שלו (בטבלה, θ) תהיה <strong>$135^\circ$</strong>.</p><details><summary>רמז</summary><p>$135^\circ$ זה ברביע השני: $x$ שלילי, $y$ חיובי – ובאותו גודל (כי $\tan135^\circ=-1$).</p></details></li><li><p><strong>בדקו את עצמכם:</strong> מה הזווית (במעלות, נמדדת נגד כיוון השעון מציר $x$ החיובי) של הווקטור $\vec{R}=(-3,3)$?</p></li></ol><p><strong>מה למדנו:</strong> $A_x=A\cos\theta$, $A_y=A\sin\theta$. ובחזרה: $A=\sqrt{A_x^2+A_y^2}$, $\tan\theta=\frac{A_y}{A_x}$ – <strong>ותמיד בודקים רביע</strong> לפי סימני הרכיבים.</p></article>
@@ -346,22 +344,24 @@
   <aside class="drawer" id="formula-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" hidden>
     <div class="drawer-head">
       <h2 id="drawer-title">דף נוסחאות</h2>
-      <button class="icon-btn" type="button" id="drawer-close" aria-label="סגירה">✕</button>
+      <button class="icon-btn" type="button" id="drawer-close" aria-label="סגירה"><svg class="icon" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <div class="drawer-body" id="drawer-body"></div>
   </aside>
 
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-  <script defer src="data/curriculum.js?v=5e0e17dd"></script>
-  <script defer src="data/questions.js?v=5e0e17dd"></script>
-  <script defer src="data/lessons.js?v=5e0e17dd"></script>
-  <script defer src="js/sim-vectors.js?v=5e0e17dd"></script>
-  <script defer src="js/sim-kinematics.js?v=5e0e17dd"></script>
-  <script defer src="js/mastery.js?v=5e0e17dd"></script>
-  <script defer src="js/quiz-engine.js?v=5e0e17dd"></script>
-  <script defer src="js/equation-picker.js?v=5e0e17dd"></script>
-  <script defer src="js/lesson-engine.js?v=5e0e17dd"></script>
-  <script defer src="js/app.js?v=5e0e17dd"></script>
+  <script defer src="js/icons.js?v=cc6c4535"></script>
+  <script defer src="data/curriculum.js?v=cc6c4535"></script>
+  <script defer src="data/questions.js?v=cc6c4535"></script>
+  <script defer src="data/lessons.js?v=cc6c4535"></script>
+  <script defer src="js/sim-vectors.js?v=cc6c4535"></script>
+  <script defer src="js/sim-kinematics.js?v=cc6c4535"></script>
+  <script defer src="js/sim-angle.js?v=cc6c4535"></script>
+  <script defer src="js/mastery.js?v=cc6c4535"></script>
+  <script defer src="js/quiz-engine.js?v=cc6c4535"></script>
+  <script defer src="js/equation-picker.js?v=cc6c4535"></script>
+  <script defer src="js/lesson-engine.js?v=cc6c4535"></script>
+  <script defer src="js/app.js?v=cc6c4535"></script>
 </body>
 </html>

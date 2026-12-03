@@ -95,7 +95,7 @@ window.PHYS = window.PHYS || {};
           solution: { B: { x: -3, y: 4 } },
           check: (s) => eqv(s.R, { x: 1, y: 4 })
             ? { ok: true, msg: R`בדיוק! $\vec{B}=(-3,4)$, כי $4+(-3)=1$ ו-$0+4=4$.` }
-            : { ok: false, msg: R`השקול עכשיו $${vstr(s.R)}$. ${s.R.x === 1 ? "הרכיב האופקי נכון 👍 " : `צריך $R_x=1$, כלומר $B_x=1-4$. `}${s.R.y === 4 ? "הרכיב האנכי נכון 👍" : "צריך $R_y=4$."}` }
+            : { ok: false, msg: R`השקול עכשיו $${vstr(s.R)}$. ${s.R.x === 1 ? "הרכיב האופקי נכון ✓ " : `צריך $R_x=1$, כלומר $B_x=1-4$. `}${s.R.y === 4 ? "הרכיב האנכי נכון ✓" : "צריך $R_y=4$."}` }
         },
         { type: "question", id: "vec-11" },
         { type: "question", id: "vec-07" },
@@ -135,7 +135,7 @@ window.PHYS = window.PHYS || {};
           solution: { B: { x: -3, y: 2 } },
           check: (s) => eqv(s.R, { x: 5, y: 1 })
             ? { ok: true, msg: R`נכון! $\vec{B}=(-3,2)$: $2-(-3)=5$ ו-$3-2=1$.` }
-            : { ok: false, msg: R`עכשיו $\vec{A}-\vec{B}=${vstr(s.R)}$. ${s.R.x !== 5 ? `כדי ש-$2-B_x=5$, מה צריך להיות $B_x$? ` : "הרכיב האופקי נכון 👍 "}${s.R.y !== 1 ? "בדקו גם את $B_y$." : ""}` }
+            : { ok: false, msg: R`עכשיו $\vec{A}-\vec{B}=${vstr(s.R)}$. ${s.R.x !== 5 ? `כדי ש-$2-B_x=5$, מה צריך להיות $B_x$? ` : "הרכיב האופקי נכון ✓ "}${s.R.y !== 1 ? "בדקו גם את $B_y$." : ""}` }
         },
         { type: "question", id: "vec-12" },
         { type: "question", id: "vec-06" }
@@ -156,8 +156,8 @@ window.PHYS = window.PHYS || {};
           reveal: R`$F_x=20\cos30^\circ\approx17.3\text{ N}$ קדימה. השאר "הולך" למעלה: $F_y=20\sin30^\circ=10\text{ N}$. זווית קטנה ⇐ רוב הכוח קדימה.`
         },
         {
-          type: "sim", sim: "vec", init: { A: { x: 4, y: 0 }, B: { x: 0, y: 3 }, mode: "add" }, lock: ["A", "B", "mode"],
-          caption: R`כל וקטור אלכסוני הוא סכום של רכיב אופקי ורכיב אנכי. כאן $\vec{R}=(4,3)$ בנוי מ-$(4,0)$ ועוד $(0,3)$. בטבלה: $|\vec{R}|=5$ והזווית $\approx36.9^\circ$.`
+          type: "sim", sim: "angle", init: { L: 20, deg: 30 },
+          caption: R`הכוח ($20\text{ N}$, החץ הירוק) הוא היתר של משולש ישר-זווית. הניצב <strong>האופקי</strong> (כחול) הוא החלק שמושך קדימה: $20\cos30^\circ\approx17.3$. הניצב <strong>האנכי</strong> (ורוד) הוא החלק שמרים: $20\sin30^\circ=10$. סובבו את הזווית: ב-$0^\circ$ כל הכוח קדימה, ב-$90^\circ$ כולו למעלה. <strong>למה $\cos$?</strong> כי $\cos\theta$ = הניצב <em>שליד</em> הזווית חלקי היתר – והניצב שליד הזווית הוא בדיוק הרכיב האופקי. ($\sin\theta$ = הניצב <em>שמול</em> הזווית חלקי היתר.)`
         },
         {
           type: "text", title: "פירוק והרכבה",
@@ -195,7 +195,7 @@ window.PHYS = window.PHYS || {};
             if (Math.hypot(s.A.x, s.A.y) === 0) return { ok: false, msg: R`לווקטור אפס אין זווית.` };
             return Math.abs(th - 135) < 0.01
               ? { ok: true, msg: R`$135^\circ$! $|A_x|=|A_y|$ ברביע השני.` }
-              : { ok: false, msg: R`הזווית עכשיו $${f(th)}^\circ$. ${s.A.x < 0 && s.A.y > 0 ? "הרביע נכון 👍 עכשיו השוו את גודלי הרכיבים." : "באיזה רביע נמצא $135^\circ$?"}` };
+              : { ok: false, msg: R`הזווית עכשיו $${f(th)}^\circ$. ${s.A.x < 0 && s.A.y > 0 ? "הרביע נכון ✓ עכשיו השוו את גודלי הרכיבים." : "באיזה רביע נמצא $135^\circ$?"}` };
           }
         },
         { type: "question", id: "vec-10" }
@@ -448,7 +448,7 @@ window.PHYS = window.PHYS || {};
             if (s.a <= 0) return { ok: false, msg: R`עם $a\le0$ המכונית ${s.a < 0 ? "<strong>מאיצה</strong> שמאלה – $a$ ו-$v$ באותו סימן" : "לא משנה מהירות"}. צריך תאוצה בכיוון ההפוך.` };
             return near(s.vAt(4), 0, 0.01)
               ? { ok: true, msg: R`עוצרת בדיוק ב-$t=4\text{ s}$. $a=+2$ ו-$v<0$: סימנים הפוכים ⇐ מאט.` }
-              : { ok: false, msg: R`הכיוון נכון 👍 אבל ב-$t=4$ המהירות $${f(s.vAt(4))}\text{ m/s}$. ${s.vAt(4) < 0 ? "צריך לבלום חזק יותר." : "בלמתם חזק מדי – היא כבר נוסעת ימינה."}` };
+              : { ok: false, msg: R`הכיוון נכון ✓ אבל ב-$t=4$ המהירות $${f(s.vAt(4))}\text{ m/s}$. ${s.vAt(4) < 0 ? "צריך לבלום חזק יותר." : "בלמתם חזק מדי – היא כבר נוסעת ימינה."}` };
           }
         },
         { type: "question", id: "ca-03" },
@@ -562,7 +562,7 @@ window.PHYS = window.PHYS || {};
             const area = s.xAt(4) - s.x0, v4 = s.vAt(4);
             if (near(v4, 0, 0.01) && near(area, 24, 0.01)) return { ok: true, msg: R`משולש עם בסיס $4$ וגובה $12$: שטח $24$ ✓` };
             const parts = [];
-            parts.push(near(v4, 0, 0.01) ? "עוצר ב-$t=4$ 👍" : `ב-$t=4$ המהירות $${f(v4)}$ – עוד לא $0$.`);
+            parts.push(near(v4, 0, 0.01) ? "עוצר ב-$t=4$ ✓" : `ב-$t=4$ המהירות $${f(v4)}$ – עוד לא $0$.`);
             parts.push(`השטח עכשיו $${f(area)}\\text{ m}$.`);
             return { ok: false, msg: parts.join(" ") };
           }

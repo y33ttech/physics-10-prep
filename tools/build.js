@@ -83,7 +83,7 @@ ${modules.map(moduleHtml).join("\n").replace(/<(?![a-zA-Z\/!])/g, "&lt;")}
 <!-- STATIC:END -->`;
 
 // Version stamp from the content of every local asset
-const assets = ["styles/custom.css", "data/curriculum.js", "data/questions.js", "data/lessons.js", "js/sim-vectors.js",
+const assets = ["styles/custom.css", "js/icons.js", "js/sim-angle.js", "data/curriculum.js", "data/questions.js", "data/lessons.js", "js/sim-vectors.js",
   "js/sim-kinematics.js", "js/mastery.js", "js/quiz-engine.js", "js/equation-picker.js", "js/lesson-engine.js", "js/app.js"];
 const hash = crypto.createHash("sha1");
 for (const a of assets) hash.update(read(a).replace(/\r\n/g, "\n"));
@@ -92,12 +92,16 @@ const ver = hash.digest("hex").slice(0, 8);
 const norm = (s) => s.replace(/\r\n/g, "\n");
 const before = norm(read("index.html"));
 let after = before.replace(/<!-- STATIC:START -->[\s\S]*?<!-- STATIC:END -->/, staticHtml);
-after = after.replace(/(<span id="progress-text">)[^<]*(<\/span>)/, (_, open, close) => `${open}שיעורים 0/${total} · נושאים שנמדדו 0/${ctx.window.PHYS.skills.length}${close}`);
+let stamped = 0;
+after = after.replace(/(<span[^>]*\bid="progress-text"[^>]*>)[^<]*(<\/span>)/g, (_, open, close) => { stamped++; return `${open}שיעורים 0/${total} · נושאים שנמדדו 0/${ctx.window.PHYS.skills.length}${close}`; });
+if (stamped !== 1) { console.error(`✗ expected exactly one #progress-text in index.html, found ${stamped}`); process.exit(1); }
 for (const a of assets) {
   const esc = a.replace(/[.\/]/g, (c) => "\\" + c);
   after = after.replace(new RegExp(`((?:src|href)=")${esc}(?:\\?v=[0-9a-f]+)?(")`, "g"), `$1${a}?v=${ver}$2`);
 }
 for (const a of assets) if (!after.includes(`${a}?v=${ver}`)) { console.error(`✗ index.html does not reference ${a}`); process.exit(1); }
+const unversioned = [...after.matchAll(/(?:src|href)="((?:js|data|styles)\/[^"?]+)"/g)].map((m) => m[1]);
+if (unversioned.length) { console.error("✗ local files without ?v= stamp (add them to assets): " + unversioned.join(", ")); process.exit(1); }
 if (/undefined|NaN|\[object Object\]/.test(staticHtml)) { console.error("✗ static copy contains undefined/NaN/[object Object]"); process.exit(1); }
 
 if (process.argv.includes("--check")) {

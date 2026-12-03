@@ -35,7 +35,7 @@ PHYS.createEquationPicker = function (root) {
   let exampleNote = "";
 
   root.innerHTML = `
-    <h3 style="margin-bottom:4px">🧭 איזו נוסחה לבחור?</h3>
+    <h3 style="margin-bottom:4px;display:flex;gap:8px;align-items:center">${PHYS.icon("compass")} איזו נוסחה לבחור?</h3>
     <p style="color:var(--text-dim);margin-bottom:12px">סמנו כל גודל ש<strong>נתון</strong> בשאלה או ש<strong>שואלים</strong> עליו. הגודל שנשאר לא מסומן קובע את הנוסחה.</p>
     <div class="chips" role="group" aria-label="גדלים בשאלה">
       ${Q.map((q) => `<button type="button" class="chip" data-q="${q.k}" aria-pressed="false"><span class="chip-sym">$${q.tex}$</span><span class="chip-name">${q.name}</span></button>`).join("")}
@@ -98,7 +98,7 @@ PHYS.createEquationPicker = function (root) {
     else {
       const e = EXAMPLES[+b.dataset.ex];
       e.set.forEach((k) => on.add(k));
-      exampleNote = `<div class="example-q"><strong>השאלה:</strong> ${e.text}</div><div class="example-note">💡 ${e.note}</div>`;
+      exampleNote = `<div class="example-q"><strong>השאלה:</strong> ${e.text}</div><div class="example-note">${PHYS.icon("bulb")} ${e.note}</div>`;
     }
     render();
   }));

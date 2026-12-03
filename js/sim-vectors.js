@@ -72,7 +72,7 @@ PHYS.createVectorSim = function (root, opts) {
     <div class="sim">
       <div class="sim-stage">
         <div class="canvas-wrap"><canvas aria-label="מערכת צירים עם וקטורים A ו-B. אפשר לגרור את ראשי החצים."></canvas></div>
-        <p class="canvas-hint">💡 גררו את <b style="color:var(--vecA)">ראש החץ של A</b> או של <b style="color:var(--vecB)">B</b> בתוך הלוח. החצים נצמדים לחצאי יחידות.</p>
+        <p class="canvas-hint">${PHYS.icon("bulb")} גררו את <b style="color:var(--vecA)">ראש החץ של A</b> או של <b style="color:var(--vecB)">B</b> בתוך הלוח. החצים נצמדים לחצאי יחידות.</p>
         <div class="legend">
           <span><i class="swatch" style="background:var(--vecA)"></i><span class="ltr">A</span></span>
           <span><i class="swatch" style="background:var(--vecB)"></i><span class="ltr" data-legend-b>B</span></span>
@@ -87,7 +87,7 @@ PHYS.createVectorSim = function (root, opts) {
             <button type="button" data-mode="sub" aria-pressed="false">חיסור <span class="ltr">A − B</span></button>
           </div>
           <div class="btn-row" style="margin-top:10px">
-            <button type="button" class="btn btn-sm" data-act="replay">▶ הדגמת ראש-לזנב</button>
+            <button type="button" class="btn btn-sm" data-act="replay">${PHYS.icon("play")} הדגמת ראש-לזנב</button>
             <label class="toggle"><input type="checkbox" data-act="para"> מקבילית</label>
           </div>
         </div>
@@ -286,6 +286,11 @@ PHYS.createVectorSim = function (root, opts) {
     ["A", "B"].forEach((v) => {
       if (!LOCK.has(v)) return;
       [sliders[v + "x"], sliders[v + "y"]].forEach((el) => { el.disabled = true; el.closest(".slider-row").classList.add("is-locked"); });
+    });
+    // a control group with nothing left to change is just clutter
+    root.querySelectorAll(".control-group").forEach((g) => {
+      const ins = g.querySelectorAll("input, button[data-mode]");
+      g.classList.toggle("all-locked", ins.length > 0 && [...ins].every((i) => i.disabled));
     });
   }
 

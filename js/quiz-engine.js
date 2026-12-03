@@ -212,8 +212,8 @@ PHYS.fmtNum = function (n) {
     if (eq(R, other)) return { msg: q.op === "add" ? "בניתם את <strong>A − B</strong>. בחיבור מזיזים את B לראש של A בלי להפוך אותו." : "בניתם את <strong>A + B</strong>. בחיסור קודם הופכים את B (זה −B) ורק אז מחברים." };
     if (eq(R, bMinusA)) return { msg: "בניתם את <strong>B − A</strong> – הכיוון הפוך. A − B הוא החץ <em>מהראש של B אל הראש של A</em>." };
     if (eq(R, q.A) || eq(R, q.B)) return { msg: "זה אחד הווקטורים הנתונים. השקול משלב את שניהם." };
-    if (Math.abs(R.x - target.x) < 1e-9) return { msg: "הרכיב האופקי נכון 👍 בדקו את הרכיב <strong>האנכי</strong>." };
-    if (Math.abs(R.y - target.y) < 1e-9) return { msg: "הרכיב האנכי נכון 👍 בדקו את הרכיב <strong>האופקי</strong>." };
+    if (Math.abs(R.x - target.x) < 1e-9) return { msg: "הרכיב האופקי נכון ✓ בדקו את הרכיב <strong>האנכי</strong>." };
+    if (Math.abs(R.y - target.y) < 1e-9) return { msg: "הרכיב האנכי נכון ✓ בדקו את הרכיב <strong>האופקי</strong>." };
     if (Math.abs(R.x - target.y) < 1e-9 && Math.abs(R.y - target.x) < 1e-9) return { msg: "החלפתם בין הרכיבים: הראשון הוא x (אופקי), השני y (אנכי)." };
     return { msg: "" };
   }
@@ -234,16 +234,16 @@ PHYS.fmtNum = function (n) {
         ${q.isVariant ? '<span class="tag">שאלה דומה</span>' : ""}
         <span class="diff diff-${q.difficulty}">${PHYS.difficultyLabel[q.difficulty]}</span>
         ${skillName ? `<span class="tag">${skillName}</span>` : ""}
-        ${q.trap ? `<span class="trap" title="שאלה שבודקת טעות נפוצה">⚠ מלכודת: ${q.trap}</span>` : ""}
+        ${q.trap ? `<span class="trap" title="שאלה שבודקת טעות נפוצה">${PHYS.icon("warn")} מלכודת: ${q.trap}</span>` : ""}
         ${solvedBefore ? '<span class="solved-mark">✓ נפתרה בעבר</span>' : ""}
       </div>
       <div class="q-prompt">${q.prompt}</div>
       <div class="q-body"></div>
       <div class="feedback" aria-live="polite"></div>
       <div class="q-actions">
-        <button type="button" class="btn btn-sm" data-act="hint">💡 רמז</button>
-        <button type="button" class="btn btn-sm" data-act="solution">📖 פתרון מלא</button>
-        ${q.variant ? '<button type="button" class="btn btn-sm" data-act="similar" hidden>🔁 נסו שאלה דומה</button>' : ""}
+        <button type="button" class="btn btn-sm" data-act="hint">${PHYS.icon("bulb")} רמז</button>
+        <button type="button" class="btn btn-sm" data-act="solution">${PHYS.icon("book")} פתרון מלא</button>
+        ${q.variant ? '<button type="button" class="btn btn-sm" data-act="similar" hidden>${PHYS.icon("repeat")} נסו שאלה דומה</button>' : ""}
       </div>
       <div class="hint-box callout callout-warn" hidden></div>
       <div class="solution-box callout callout-ok" hidden></div>`;
@@ -365,21 +365,27 @@ PHYS.fmtNum = function (n) {
         list.push("<strong>הצעד הראשון של הפתרון:</strong> " + q.solutionSteps[0]);
       return list;
     };
+    // Where to go when the hints aren't enough: the lesson for this skill (outside a lesson) and the formula sheet
+    const hintLinks = () => {
+      const lesson = PHYS.lessons.find((l) => l.skills.includes(q.skill));
+      const toLesson = !opts.inLesson && lesson ? `<a class="link-btn" href="#${lesson.module}/${lesson.id}">${PHYS.icon("route")} לשיעור "${lesson.title}"</a> · ` : "";
+      return toLesson + `<button type="button" class="link-btn" data-open-formulas>${PHYS.icon("sigma")} דף נוסחאות</button>`;
+    };
     hintBtn.addEventListener("click", () => {
       const L = ladder();
       if (st.hints >= L.length) return;
       st.hints++;
       hintBox.hidden = false;
       hintBox.innerHTML = L.slice(0, st.hints).map((h, i) => `<div class="hint-level"><span class="hint-num">רמז ${i + 1}</span> ${h}</div>`).join("") +
-        `<div class="hint-links">עדיין תקועים? <button type="button" class="link-btn" data-jump="lessons">📘 חזרה לשיעור</button> · <button type="button" class="link-btn" data-jump="summary">📄 סיכום</button></div>`;
+        `<div class="hint-links">עדיין תקועים? ${hintLinks()}</div>`;
       PHYS.renderMath(hintBox);
-      hintBtn.textContent = st.hints < L.length ? `💡 רמז נוסף (${st.hints}/${L.length})` : "💡 אין עוד רמזים";
+      hintBtn.innerHTML = PHYS.icon("bulb") + (st.hints < L.length ? ` רמז נוסף (${st.hints}/${L.length})` : " אין עוד רמזים");
       hintBtn.disabled = st.hints >= L.length;
     });
 
     let armed = false;
     solBtn.addEventListener("click", () => {
-      if (!solBox.hidden) { solBox.hidden = true; solBtn.textContent = "📖 פתרון מלא"; return; }
+      if (!solBox.hidden) { solBox.hidden = true; solBtn.innerHTML = PHYS.icon("book") + " פתרון מלא"; return; }
       if (!st.resolved && st.wrong === 0 && st.hints === 0 && !armed) {
         armed = true; solBtn.textContent = "בטוחים? נסו קודם רמז – לחצו שוב לפתרון"; return;
       }

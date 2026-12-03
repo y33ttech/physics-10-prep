@@ -151,6 +151,9 @@ for (const l of lessons) {
   (l.skills || []).forEach((s) => { if (!skillIds.has(s)) fail(l.id, `unknown skill ${s}`); });
   l.steps.forEach((step, i) => {
     const sid = `${l.id} step ${i + 1}`;
+    if (!["text", "predict", "sim", "challenge", "question"].includes(step.type)) fail(sid, `unknown step type ${step.type}`);
+    if ((step.type === "sim" || step.type === "challenge") && !["kin", "vec", "angle"].includes(step.sim)) fail(sid, `unknown sim ${step.sim}`);
+    if (step.type === "challenge" && step.sim === "angle") fail(sid, "angle sim has no challenge model in the checker");
     if (step.type === "question" && !ids.has(step.id)) fail(sid, `question ${step.id} does not exist`);
     if (step.type === "predict" && (!step.options || !step.options[step.correctIndex] || !step.reveal)) fail(sid, "predict needs options, correctIndex and reveal");
     if (step.type === "challenge") {
