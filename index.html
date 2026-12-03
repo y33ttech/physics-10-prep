@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="he" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>פיזיקה י' – וקטורים וקינמטיקה</title>
+  <meta name="description" content="אתר לימוד אינטראקטיבי בפיזיקה לכיתה י': וקטורים, תנועה שוות מהירות ותנועה שוות תאוצה.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f172a'/%3E%3Cpath d='M6 24 L24 8' stroke='%2322d3ee' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M16 8 L24 8 L24 16' fill='none' stroke='%2322d3ee' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="styles/custom.css">
+
+  <!-- Theme before paint (avoids a flash) -->
+  <script>
+    try {
+      var t = localStorage.getItem('phys10-theme');
+      if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+    } catch (e) {}
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">דלג לתוכן</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="28" height="28"><path d="M6 24 L24 8" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M16 8 L24 8 L24 16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <span class="brand-text">פיזיקה י'<small>וקטורים וקינמטיקה</small></span>
+      </a>
+
+      <div class="progress-wrap" title="ההתקדמות נשמרת בדפדפן הזה">
+        <div class="progress-label"><span id="progress-text">0 / 0 הושלם</span></div>
+        <div class="progress-track" role="progressbar" aria-label="התקדמות" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button class="icon-btn" id="formula-btn" type="button" aria-haspopup="dialog" aria-controls="formula-drawer">
+          <span aria-hidden="true">∑</span><span class="btn-label">דף נוסחאות</span>
+        </button>
+        <button class="icon-btn" id="theme-btn" type="button" aria-label="החלפת מצב בהיר/כהה">
+          <span class="theme-icon" aria-hidden="true">☀</span>
+        </button>
+      </div>
+    </div>
+
+    <nav class="tabs" aria-label="מודולים">
+      <a href="#home" data-route="home">בית</a>
+      <a href="#vectors" data-route="vectors"><span class="tab-num">1</span> וקטורים</a>
+      <a href="#velocity" data-route="velocity"><span class="tab-num">2</span> מהירות קבועה</a>
+      <a href="#acceleration" data-route="acceleration"><span class="tab-num">3</span> תאוצה קבועה</a>
+    </nav>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <div id="view"></div>
+  </main>
+
+  <footer class="site-footer">
+    <p>נבנה ללמידה עצמית · ההתקדמות נשמרת רק במכשיר הזה · <button type="button" class="link-btn" id="reset-progress">איפוס התקדמות</button></p>
+  </footer>
+
+  <!-- Formula drawer -->
+  <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+  <aside class="drawer" id="formula-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" hidden>
+    <div class="drawer-head">
+      <h2 id="drawer-title">דף נוסחאות</h2>
+      <button class="icon-btn" type="button" id="drawer-close" aria-label="סגירה">✕</button>
+    </div>
+    <div class="drawer-body" id="drawer-body"></div>
+  </aside>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="data/curriculum.js"></script>
+  <script defer src="data/questions.js"></script>
+  <script defer src="js/sim-vectors.js"></script>
+  <script defer src="js/sim-kinematics.js"></script>
+  <script defer src="js/quiz-engine.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>

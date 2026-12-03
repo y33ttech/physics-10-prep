@@ -1,0 +1,7 @@
+# Local editor/preview settings
+.claude/
+
+# OS junk
+.DS_Store
+Thumbs.db
+desktop.ini
