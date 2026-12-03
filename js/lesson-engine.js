@@ -113,10 +113,19 @@ window.PHYS = window.PHYS || {};
     }
     function showStage(i) {
       if (!stage) return;
-      const j = stageFor(i);
+      // During a scored question the simulation is put away – it could read off the answer
+      const j = lesson.steps[i].type === "question" ? "q" : stageFor(i);
       if (j === st.stageKey && (j !== null || stage.firstChild)) return;
       if (st.sim && st.sim.destroy) st.sim.destroy();
       st.sim = null; st.stageKey = j;
+      if (j === "q") {
+        stage.innerHTML = `<div class="stage-board">
+          <div class="board-kicker">${PHYS.icon("pencil")} עכשיו לבד</div>
+          <div class="board-text">פותרים בלי הסימולציה – על דף, עם הנוסחאות.</div>
+          <div class="board-note">צריכים תזכורת? כפתור "נוסחאות" למעלה. הסימולציה תחזור בשלב הבא שבו היא נחוצה.</div>
+        </div>`;
+        return;
+      }
       if (j === null) {
         stage.innerHTML = `<div class="stage-board">
           <div class="board-kicker">${PHYS.icon("flag")} הבעיה</div>
@@ -310,8 +319,11 @@ window.PHYS = window.PHYS || {};
       if (!st.els[i]) buildStep(i);
       showStage(i);
       refreshNav();
-      if (window.innerWidth < 900) root.querySelector(".ws-body").scrollIntoView({ block: "start" });
-      else holder.parentElement.scrollTop = 0;
+      // Same breakpoint as the CSS (960px): phones scroll the page, desktop scrolls the steps column
+      if (window.matchMedia("(max-width: 960px)").matches) {
+        const bar = root.querySelector(".ws-bar");
+        window.scrollTo({ top: Math.max(0, holder.getBoundingClientRect().top + window.scrollY - bar.offsetHeight - 12) });
+      } else holder.parentElement.scrollTop = 0;
     }
 
     function finish() {
@@ -331,7 +343,7 @@ window.PHYS = window.PHYS || {};
         <ul class="finish-skills">${skillRows}</ul>
         <div class="btn-row">
           ${next ? `<a class="btn btn-primary" href="#${lesson.module}/${next.id}">השיעור הבא: ${next.title} ${PHYS.icon("arrow-left")}</a>` : `<a class="btn btn-primary" href="#${lesson.module}/practice-${lesson.skills[0]}">לתרגול ${PHYS.icon("arrow-left")}</a>`}
-          <a class="btn" href="#${lesson.module}/practice-${lesson.skills[0]}">תרגול הנושא</a>
+          ${next ? `<a class="btn" href="#${lesson.module}/practice-${lesson.skills[0]}">תרגול הנושא</a>` : ""}
           <a class="btn btn-ghost" href="#${lesson.module}">לכל השיעורים</a>
         </div>`;
       holder.appendChild(done);

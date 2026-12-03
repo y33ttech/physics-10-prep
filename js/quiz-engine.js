@@ -312,8 +312,9 @@ PHYS.fmtNum = function (n) {
           const val = PHYS.parseNumber(input.value);
           if (isNaN(val)) { pfb.className = "part-fb feedback no"; pfb.textContent = "הקלידו מספר (אפשר עם נקודה עשרונית או מינוס)."; return; }
           if (Math.abs(val - p.correctAnswer) <= p.tolerance) {
+            // multi-step: confirm each part; single answer: the card's own message is enough
             pfb.className = "part-fb feedback ok";
-            pfb.innerHTML = `✓ נכון: <span class="ltr">${PHYS.fmtNum(Math.round(p.correctAnswer * 100) / 100)} ${p.unit || ""}</span>`;
+            pfb.innerHTML = q.type === "multi" ? `✓ נכון: <span class="ltr">${PHYS.fmtNum(Math.round(p.correctAnswer * 100) / 100)} ${p.unit || ""}</span>` : "";
             input.disabled = true; wrap.querySelector('[data-act="check"]').disabled = true;
             current++;
             if (current < parts.length) {

@@ -519,11 +519,21 @@ body.in-workspace main { max-width: none; padding: 0; }
 .ws-stage { padding: 22px; min-width: 0; }
 .stage-inner { position: sticky; top: 82px; }
 .stage-sim { container-type: inline-size; background: var(--card); border: 1.5px solid var(--line); border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow); }
-.stage-board { min-height: 360px; border-radius: var(--radius); background: var(--ink); color: var(--accent-ink); padding: 30px; display: flex; flex-direction: column; justify-content: center; gap: 14px; box-shadow: 0 6px 0 var(--marker); }
-.stage-board strong { color: var(--marker); }
-.board-kicker { display: inline-flex; align-items: center; gap: 8px; color: var(--marker); font-weight: 700; }
+/* the board is a blackboard in both themes – fixed colours, not theme tokens */
+.stage-board { min-height: 360px; border-radius: var(--radius); background: #1c2230; color: #fbf9f3; padding: 30px; display: flex; flex-direction: column; justify-content: center; gap: 14px; box-shadow: 0 6px 0 #ffd84d; border: 1.5px solid #2c3446; }
+.stage-board strong { color: #ffd84d; }
+.stage-board .katex { color: #fbf9f3; }
+.board-kicker { display: inline-flex; align-items: center; gap: 8px; color: #ffd84d; font-weight: 700; }
 .board-text { font-family: var(--display); font-size: clamp(1.3rem, 2.4vw, 1.8rem); line-height: 1.45; }
-.board-note { color: color-mix(in srgb, var(--accent-ink) 65%, transparent); font-size: .95rem; }
+.board-note { color: rgba(251, 249, 243, .68); font-size: .95rem; }
+/* desktop: the steps column is its own scroller, so "המשך" is always in view */
+@media (min-width: 961px) {
+  .ws-body { align-items: start; }
+  .ws-steps { position: sticky; top: 62px; height: calc(100vh - 62px); overflow-y: auto; }
+  .ws-steps { padding-bottom: 0; }
+  .ws-nav { position: sticky; bottom: 0; background: var(--paper); padding-bottom: 14px; z-index: 2; }
+  .workspace.no-stage .ws-nav { background: var(--bg); }
+}
 .finish-badge { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: var(--marker); color: var(--marker-ink); font-size: 1.9rem; margin-bottom: 10px; }
 .finish-skills { margin: 8px 0 16px; padding-inline-start: 20px; }
 
@@ -593,3 +603,6 @@ body.in-workspace main { max-width: none; padding: 0; }
   .topbar, .steps, .site-footer, .drawer, .drawer-backdrop, .sim, .video-frame, .ws-stage, .ws-nav { display: none !important; }
   body { background: #fff; color: #000; }
 }
+/* in the steps column: hook, step, skip link, then the nav */
+.ws-hook { order: 0; } .ws-step-holder { order: 1; } .ws-skip { order: 2; } .ws-nav { order: 3; }
+:root[data-theme="dark"] .brand-mark { background: var(--marker); color: #14171c; }

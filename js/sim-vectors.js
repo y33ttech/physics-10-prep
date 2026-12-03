@@ -184,7 +184,7 @@ PHYS.createVectorSim = function (root, opts) {
     // handle stays under the pointer; refits on release.
     if (!drag) {
       const Rr = resultant();
-      const need = Math.max(7, Math.abs(state.A.x), Math.abs(state.A.y), Math.abs(state.B.x), Math.abs(state.B.y), Math.abs(Rr.x), Math.abs(Rr.y));
+      const need = Math.max(5, Math.abs(state.A.x), Math.abs(state.A.y), Math.abs(state.B.x), Math.abs(state.B.y), Math.abs(Rr.x), Math.abs(Rr.y));
       view.scale = Math.min(view.w, view.h) / 2 / (need + 1.2);
     }
     ctx.clearRect(0, 0, view.w, view.h);
@@ -289,8 +289,8 @@ PHYS.createVectorSim = function (root, opts) {
     });
     // a control group with nothing left to change is just clutter
     root.querySelectorAll(".control-group").forEach((g) => {
-      const ins = g.querySelectorAll("input, button[data-mode]");
-      g.classList.toggle("all-locked", ins.length > 0 && [...ins].every((i) => i.disabled));
+      const ins = [...g.querySelectorAll("input, button[data-mode]")].filter((i) => !i.closest("[hidden]"));
+      g.classList.toggle("all-locked", ins.length > 0 && ins.every((i) => i.disabled));
     });
   }
 

@@ -401,8 +401,8 @@ PHYS.createKinSim = function (root, opts) {
     });
     // a control group with nothing left to change is just clutter
     root.querySelectorAll(".control-group").forEach((g) => {
-      const ins = g.querySelectorAll("input, button[data-mode]");
-      g.classList.toggle("all-locked", ins.length > 0 && [...ins].every((i) => i.disabled));
+      const ins = [...g.querySelectorAll("input, button[data-mode]")].filter((i) => !i.closest("[hidden]"));
+      g.classList.toggle("all-locked", ins.length > 0 && ins.every((i) => i.disabled));
     });
   }
   function getState() {
