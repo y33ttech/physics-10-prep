@@ -1,7 +1,7 @@
 # פיזיקה י' – וקטורים וקינמטיקה
 
 A self-paced Hebrew (RTL) physics course for a 10th grader: **vectors**, **constant velocity**, **constant acceleration** (horizontal motion only, no free fall).
-Live at <https://y33ttech.github.io/physics-10-prep/>.
+Live at <https://bagruyot.online> (custom domain via the `CNAME` file; DNS at Namecheap points to GitHub Pages; the old y33ttech.github.io/physics-10-prep address redirects there).
 
 The course is built around **12 guided lessons**, each covering one idea in small steps:
 **predict** (not scored) → **see it** in a simulation set up for that idea → **why** it happens → a **challenge** in the simulation (checked automatically) → **questions**.
