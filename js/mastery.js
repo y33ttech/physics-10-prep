@@ -81,22 +81,22 @@ window.PHYS = window.PHYS || {};
     setLesson(id, patch) { data.lessons[id] = { ...PHYS.mastery.lesson(id), ...patch }; save(); },
     lessonsDone: () => PHYS.lessons.filter((l) => data.lessons[l.id] && data.lessons[l.id].done).length,
 
-    /* The one thing to do next */
+    /* What to do next: the next unfinished lesson, plus targeted practice
+       for the weakest skill once there is enough evidence (3+ answers). */
     recommend() {
       const weak = PHYS.skills
         .map((s) => ({ s, m: PHYS.mastery.skill(s.id) }))
-        .filter((x) => x.m.value !== null && x.m.value < 0.6)
+        .filter((x) => x.m.value !== null && x.m.n >= 3 && x.m.value < 0.6)
         .sort((a, b) => a.m.value - b.m.value)[0];
-      if (weak) {
-        const lesson = PHYS.lessons.find((l) => l.skills.includes(weak.s.id));
-        return { kind: "weak", skill: weak.s, mastery: weak.m.value, lesson };
-      }
       const next = PHYS.lessons.find((l) => !PHYS.mastery.lesson(l.id).done);
-      if (next) return { kind: "lesson", lesson: next };
       const lowest = PHYS.skills
         .map((s) => ({ s, m: PHYS.mastery.skill(s.id) }))
         .sort((a, b) => (a.m.value ?? -1) - (b.m.value ?? -1))[0];
-      return { kind: "practice", skill: lowest.s, mastery: lowest.m.value };
+      return {
+        lesson: next || null,
+        weak: weak ? { skill: weak.s, mastery: weak.m.value } : null,
+        review: !next && !weak ? { skill: lowest.s, mastery: lowest.m.value } : null
+      };
     },
 
     reset() {

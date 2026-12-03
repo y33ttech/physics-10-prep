@@ -58,8 +58,10 @@ PHYS.fmtNum = function (n) {
     const ys = pts.map((p) => p[1]);
     let lo = Math.min(0, ...ys), hi = Math.max(0, ...ys);
     const step = (hi - lo) / 6 <= 2 ? 2 : (hi - lo) / 6 <= 5 ? 5 : 10;
-    lo = Math.floor(lo / step) * step - (lo < 0 ? 0 : 0); hi = Math.ceil(hi / step) * step;
-    if (hi === lo) hi = lo + step;
+    // one grid step of headroom so no data point sits on the frame
+    lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step;
+    if (Math.max(...ys) >= hi) hi += step;
+    if (Math.min(...ys) < 0 && Math.min(...ys) <= lo) lo -= step;
     const T = fig.tMax;
     const valueAt = (t) => {
       if (t <= pts[0][0]) return pts[0][1];
@@ -406,7 +408,10 @@ PHYS.fmtNum = function (n) {
   };
   PHYS.makeVariant = function (q, seed) {
     const base = q.baseQuestion || q;
-    const v = base.variant(PHYS.rng(seed));
+    // a "similar" question must not repeat the original or the one just shown
+    let v, k = 0;
+    const same = (a, b) => typeof a === "number" && typeof b === "number" && Math.abs(a - b) < 1e-9;
+    do { v = base.variant(PHYS.rng(seed + k++)); } while ((same(v.correctAnswer, base.correctAnswer) || same(v.correctAnswer, q.correctAnswer)) && k < 30);
     return { ...base, ...v, id: base.id + "~" + seed, isVariant: true, baseQuestion: base, hints: undefined };
   };
 

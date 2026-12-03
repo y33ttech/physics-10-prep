@@ -141,26 +141,31 @@
 
   function nextStepCard() {
     const r = PHYS.mastery.recommend();
+    const practiceHref = (s) => `#${s.module}/practice-${s.id}`;
     let title, text, href, cta;
-    if (r.kind === "weak") {
-      title = `כדאי לחזק: ${r.skill.name}`;
-      text = `השליטה שלכם בנושא הזה היא ${pct(r.mastery)}. שיעור קצר ושאלות ממוקדות יעזרו.`;
-      href = `#${r.lesson.module}/${r.lesson.id}`; cta = `לשיעור: ${r.lesson.title}`;
-    } else if (r.kind === "lesson") {
+    if (r.lesson) {
       const p = PHYS.mastery.lesson(r.lesson.id);
       title = p.step > 0 ? `להמשיך: ${r.lesson.title}` : `השיעור הבא: ${r.lesson.title}`;
       text = r.lesson.tagline;
       href = `#${r.lesson.module}/${r.lesson.id}`; cta = p.step > 0 ? "להמשיך מאיפה שעצרתם" : "להתחיל";
+    } else if (r.weak) {
+      title = `כדאי לחזק: ${r.weak.skill.name}`;
+      text = `סיימתם את כל השיעורים. השליטה בנושא הזה היא ${pct(r.weak.mastery)} – כמה שאלות ממוקדות יעזרו.`;
+      href = practiceHref(r.weak.skill); cta = "לתרגול ממוקד";
     } else {
       title = `סיימתם את כל השיעורים 🎉`;
-      text = `כדי לשמור על הידע, תרגלו את הנושא החלש ביותר: ${r.skill.name}.`;
-      href = `#${r.skill.module}`; cta = "לתרגול";
+      text = `כדי לשמור על הידע, תרגלו את הנושא שהכי פחות בטוח: ${r.review.skill.name}.`;
+      href = practiceHref(r.review.skill); cta = "לתרגול";
     }
+    const weakLine = r.lesson && r.weak
+      ? `<div class="weak-line">⚠ <strong>${r.weak.skill.name}</strong> עדיין חלש (${pct(r.weak.mastery)}). <a href="${practiceHref(r.weak.skill)}">תרגול ממוקד ←</a></div>`
+      : "";
     return `<div class="card next-step">
       <div class="step-kicker">➜ הצעד הבא שלכם</div>
       <h2>${title}</h2>
       <p>${text}</p>
       <a class="btn btn-primary" href="${href}">${cta} ←</a>
+      ${weakLine}
     </div>`;
   }
 
@@ -346,12 +351,14 @@
     if (m.id === "vectors") active.push(PHYS.createVectorSim(simRoot));
     else active.push(PHYS.createKinSim(simRoot, { mode: m.id === "velocity" ? "cv" : "ca" }));
 
-    active.push(PHYS.renderQuiz(view.querySelector("[data-quiz]"), m.id));
+    currentQuiz = PHYS.renderQuiz(view.querySelector("[data-quiz]"), m.id);
+    active.push(currentQuiz);
     return !!lesson;
   }
 
   /* ---------- router ---------- */
   let lastModule = null;
+  let currentQuiz = null;
   function route() {
     active.forEach((s) => s.destroy && s.destroy());
     active = [];
@@ -372,8 +379,13 @@
     });
     const lesson = inLesson && PHYS.lessons.find((l) => l.id === lessonId);
     document.title = (lesson ? lesson.title + " · " : m ? m.short + " · " : "") + "פיזיקה י' – וקטורים וקינמטיקה";
+    // #module/practice-<skill> opens the practice list filtered to that skill
+    if (m && lessonId && lessonId.startsWith("practice-")) {
+      currentQuiz.setSkill(lessonId.slice(9));
+      document.getElementById("practice").scrollIntoView();
+    }
     // Opening a lesson (or coming back from one to the same module) lands on the lessons section
-    if (inLesson || (m && lastModule === m.id)) document.getElementById("lessons").scrollIntoView();
+    else if (inLesson || (m && lastModule === m.id)) document.getElementById("lessons").scrollIntoView();
     else window.scrollTo(0, 0);
     lastModule = m ? m.id : null;
     renderProgress();
