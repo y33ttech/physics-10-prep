@@ -1,63 +1,17 @@
 /* ============================================================
-   App shell: routing, progress (localStorage), theme, drawer,
-   module pages (Learn → Watch → Play → Practice).
+   App shell: routing, header (lessons + mastery), theme, drawer,
+   home dashboard and module pages.
+   Module page: Lessons (guided) → Practice → Summary → Videos.
+   Routes: #home · #<module> · #<module>/<lessonId>
    ============================================================ */
 (function () {
   const PHYS = window.PHYS;
   const view = document.getElementById("view");
-
-  /* ---------- safe storage ---------- */
-  const KEY = "phys10-progress-v1";
-  const store = {
-    load() {
-      try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; }
-    },
-    save(obj) {
-      try { localStorage.setItem(KEY, JSON.stringify(obj)); } catch (e) { /* private mode etc. */ }
-    }
-  };
-  let done = store.load();
-
-  /* ---------- progress ---------- */
-  const allItems = () => [
-    ...PHYS.modules.flatMap((m) => m.videos.map((v) => "v:" + v.id)),
-    ...PHYS.questions.map((q) => "q:" + q.id)
-  ];
-  const moduleItems = (m) => [
-    ...m.videos.map((v) => "v:" + v.id),
-    ...PHYS.questions.filter((q) => q.module === m.id).map((q) => "q:" + q.id)
-  ];
-  PHYS.progress = {
-    isDone: (id) => !!done[id],
-    mark(id, on = true) {
-      if (on) done[id] = 1; else delete done[id];
-      store.save(done);
-      renderProgress();
-    }
-  };
-  function renderProgress() {
-    const items = allItems();
-    const n = items.filter((i) => done[i]).length;
-    const pct = items.length ? Math.round((n / items.length) * 100) : 0;
-    document.getElementById("progress-text").textContent = `${n} / ${items.length} הושלם · ${pct}%`;
-    document.getElementById("progress-fill").style.width = pct + "%";
-    document.getElementById("progress-bar").setAttribute("aria-valuenow", String(pct));
-    document.querySelectorAll("[data-mini]").forEach((el) => {
-      const m = PHYS.modules.find((x) => x.id === el.dataset.mini);
-      const its = moduleItems(m);
-      const k = its.filter((i) => done[i]).length;
-      el.querySelector(".mini-progress > div").style.width = Math.round((k / its.length) * 100) + "%";
-      el.querySelector(".mini-progress-label").textContent = `${k} / ${its.length} פריטים`;
-    });
-  }
-  document.getElementById("reset-progress").addEventListener("click", () => {
-    if (!confirm("לאפס את כל ההתקדמות (סרטונים ושאלות)?")) return;
-    done = {}; store.save(done); renderProgress(); route();
-  });
+  const pct = (v) => Math.round(v * 100) + "%";
 
   /* ---------- math ---------- */
   PHYS.renderMath = function (el) {
-    if (!window.renderMathInElement) return;
+    if (!el || !window.renderMathInElement) return;
     try {
       window.renderMathInElement(el, {
         delimiters: [
@@ -69,6 +23,23 @@
       });
     } catch (e) { console.warn(e); }
   };
+
+  /* ---------- header: lessons done + mastery ---------- */
+  function renderProgress() {
+    const done = PHYS.mastery.lessonsDone(), total = PHYS.lessons.length;
+    const m = PHYS.mastery.overall();
+    document.getElementById("progress-text").textContent =
+      `שיעורים ${done} / ${total} · שליטה ${m === null ? "—" : pct(m)}`;
+    const p = total ? Math.round((done / total) * 100) : 0;
+    document.getElementById("progress-fill").style.width = p + "%";
+    document.getElementById("progress-bar").setAttribute("aria-valuenow", String(p));
+  }
+  PHYS.mastery.onChange(renderProgress);
+
+  document.getElementById("reset-progress").addEventListener("click", () => {
+    if (!confirm("לאפס את כל ההתקדמות – שיעורים, תשובות וסרטונים?")) return;
+    PHYS.mastery.reset(); route();
+  });
 
   /* ---------- theme ---------- */
   const themeBtn = document.getElementById("theme-btn");
@@ -82,7 +53,7 @@
     document.documentElement.setAttribute("data-theme", next);
     try { localStorage.setItem("phys10-theme", next); } catch (e) {}
     applyThemeIcon();
-    activeSims.forEach((s) => s.redraw());
+    active.forEach((s) => s.redraw && s.redraw());
   });
   applyThemeIcon();
 
@@ -135,17 +106,67 @@
   document.getElementById("drawer-close").addEventListener("click", closeDrawer);
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !drawer.hidden) closeDrawer(); });
 
-  /* ---------- header height for sticky step bar ---------- */
+  /* ---------- header height for the sticky step bar ---------- */
   const topbar = document.querySelector(".topbar");
   const setTopbarH = () => document.documentElement.style.setProperty("--topbar-h", topbar.offsetHeight + "px");
   new ResizeObserver(setTopbarH).observe(topbar);
   setTopbarH();
 
-  /* ---------- views ---------- */
-  let activeSims = [];
+  // [data-jump] scrolls within the page; the hash is reserved for routing
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest("[data-jump]");
+    if (!a) return;
+    const target = document.getElementById(a.dataset.jump);
+    if (!target) return;
+    e.preventDefault();
+    target.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+
+  /* ---------- shared pieces ---------- */
+  let active = [];
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
+  function skillBars(moduleId) {
+    return PHYS.skills.filter((s) => !moduleId || s.module === moduleId).map((s) => {
+      const m = PHYS.mastery.skill(s.id);
+      const v = m.value;
+      const cls = v === null ? "none" : v >= 0.8 ? "good" : v >= 0.6 ? "ok" : "weak";
+      return `<div class="skill-row skill-${cls}">
+        <span class="skill-name">${s.name}</span>
+        <span class="skill-bar"><i style="width:${v === null ? 0 : Math.round(v * 100)}%"></i></span>
+        <span class="skill-val">${v === null ? (m.n ? "עוד תרגול" : "—") : pct(v)}</span>
+      </div>`;
+    }).join("");
+  }
+
+  function nextStepCard() {
+    const r = PHYS.mastery.recommend();
+    let title, text, href, cta;
+    if (r.kind === "weak") {
+      title = `כדאי לחזק: ${r.skill.name}`;
+      text = `השליטה שלכם בנושא הזה היא ${pct(r.mastery)}. שיעור קצר ושאלות ממוקדות יעזרו.`;
+      href = `#${r.lesson.module}/${r.lesson.id}`; cta = `לשיעור: ${r.lesson.title}`;
+    } else if (r.kind === "lesson") {
+      const p = PHYS.mastery.lesson(r.lesson.id);
+      title = p.step > 0 ? `להמשיך: ${r.lesson.title}` : `השיעור הבא: ${r.lesson.title}`;
+      text = r.lesson.tagline;
+      href = `#${r.lesson.module}/${r.lesson.id}`; cta = p.step > 0 ? "להמשיך מאיפה שעצרתם" : "להתחיל";
+    } else {
+      title = `סיימתם את כל השיעורים 🎉`;
+      text = `כדי לשמור על הידע, תרגלו את הנושא החלש ביותר: ${r.skill.name}.`;
+      href = `#${r.skill.module}`; cta = "לתרגול";
+    }
+    return `<div class="card next-step">
+      <div class="step-kicker">➜ הצעד הבא שלכם</div>
+      <h2>${title}</h2>
+      <p>${text}</p>
+      <a class="btn btn-primary" href="${href}">${cta} ←</a>
+    </div>`;
+  }
+
+  /* ---------- home ---------- */
   function renderHome() {
+    const migrated = PHYS.mastery.lessonsDone() === 0 && PHYS.questions.some((q) => PHYS.mastery.isSolved(q.id));
     view.innerHTML = `
       <section class="card home-hero">
         <svg class="hero-art" width="320" height="220" viewBox="0 0 320 220" aria-hidden="true">
@@ -154,51 +175,48 @@
           <path d="M20 200 L300 170" stroke="var(--res)" stroke-width="8" stroke-linecap="round"/>
         </svg>
         <h1>פיזיקה לכיתה י' – בקצב שלך</h1>
-        <p>שלושה מודולים: וקטורים, תנועה שוות מהירות ותנועה שוות תאוצה. בכל מודול עוברים את אותו מסלול – ובסוף יודעים לפתור שאלות לבד.</p>
-        <div class="loop">
-          <span class="pill">📘 קוראים</span><span class="arrow">←</span>
-          <span class="pill">🎬 צופים</span><span class="arrow">←</span>
-          <span class="pill">🎮 משחקים</span><span class="arrow">←</span>
-          <span class="pill">✏️ מתרגלים</span>
-        </div>
+        <p>${PHYS.lessons.length} שיעורים קצרים. בכל שיעור: <strong>מנחשים</strong>, <strong>רואים</strong> את זה קורה בסימולציה, <strong>מבינים למה</strong>, ואז <strong>פותרים לבד</strong>. האתר עוקב אחרי מה שאתם באמת יודעים – לא רק אחרי מה שסיימתם.</p>
       </section>
 
+      <div class="home-grid">
+        ${nextStepCard()}
+        <div class="card mastery-card">
+          <h3>מה אתם כבר יודעים</h3>
+          <p class="muted">לפי התשובות שלכם – ניסיון ראשון שווה יותר, ופתרון שנחשף שווה מעט.</p>
+          ${PHYS.modules.map((m) => `<div class="mastery-module"><h4>${m.num}. ${m.short}</h4>${skillBars(m.id)}</div>`).join("")}
+        </div>
+      </div>
+      ${migrated ? `<div class="callout callout-info" style="margin-top:16px">האתר התעדכן! השאלות שפתרתם בעבר עדיין מסומנות, ומעכשיו נמדדת גם <strong>שליטה</strong> בכל נושא.</div>` : ""}
+
       <div class="grid-3" style="margin-top:20px">
-        ${PHYS.modules.map((m) => `
-          <a class="card module-tile" href="#${m.id}" data-mini="${m.id}">
+        ${PHYS.modules.map((m) => {
+          const ls = PHYS.lessons.filter((l) => l.module === m.id);
+          const d = ls.filter((l) => PHYS.mastery.lesson(l.id).done).length;
+          return `<a class="card module-tile" href="#${m.id}">
             <div class="tile-num" style="background:color-mix(in srgb, ${m.color} 18%, transparent);color:${m.color}">${m.num}</div>
             <h2 style="margin:0;font-size:1.2rem">${m.title}</h2>
             <p>${m.intro}</p>
-            <div class="mini-progress"><div style="width:0"></div></div>
-            <span class="mini-progress-label"></span>
-          </a>`).join("")}
+            <div class="mini-progress"><div style="width:${ls.length ? Math.round((d / ls.length) * 100) : 0}%"></div></div>
+            <span class="mini-progress-label">שיעורים ${d} / ${ls.length}</span>
+          </a>`;
+        }).join("")}
       </div>
 
-      <div class="grid-2" style="margin-top:20px">
-        <div class="card note-card">
-          <h3>איך להשתמש באתר</h3>
-          <ul>
-            <li>עברו על המודולים <strong>לפי הסדר</strong> – כל אחד בונה על הקודם.</li>
-            <li>אחרי כל סרטון לחצו <strong>"צפיתי ✓"</strong> – פס ההתקדמות למעלה יתמלא.</li>
-            <li>בשאלות: קודם מנסים, אחר כך <strong>רמז</strong>, ורק בסוף <strong>פתרון מלא</strong>.</li>
-            <li>הכפתור <strong>∑ דף נוסחאות</strong> למעלה פתוח לכם תמיד.</li>
-          </ul>
-        </div>
-        <div class="card note-card">
-          <h3>מה יש כאן – ומה אין</h3>
-          <ul>
-            <li>✓ חיבור וחיסור וקטורים, רכיבים על צירים.</li>
-            <li>✓ תנועה בקו ישר <strong>אופקי</strong>: מהירות קבועה ותאוצה קבועה, גרפים ובעיות מפגש.</li>
-            <li>✗ נפילה חופשית וזריקה אנכית – <strong>לא בחומר הזה</strong>, אז לא תמצאו אותן כאן.</li>
-          </ul>
-          <p class="mini-progress-label" style="margin-top:8px">ההתקדמות נשמרת רק בדפדפן הזה, במכשיר הזה.</p>
-        </div>
+      <div class="card note-card" style="margin-top:20px">
+        <h3>מה יש כאן – ומה אין</h3>
+        <ul>
+          <li>✓ חיבור וחיסור וקטורים, רכיבים על צירים.</li>
+          <li>✓ תנועה בקו ישר <strong>אופקי</strong>: מהירות קבועה ותאוצה קבועה, גרפים ובעיות מפגש.</li>
+          <li>✗ נפילה חופשית וזריקה אנכית – <strong>לא בחומר הזה</strong>.</li>
+          <li>ההתקדמות נשמרת רק בדפדפן הזה, במכשיר הזה.</li>
+        </ul>
       </div>`;
     PHYS.renderMath(view);
   }
 
+  /* ---------- module page ---------- */
   function videoCard(v) {
-    const isDone = PHYS.progress.isDone("v:" + v.id);
+    const isDone = PHYS.mastery.isWatched(v.id);
     return `
       <article class="card video-card">
         <div class="video-frame">
@@ -219,9 +237,10 @@
       </article>`;
   }
 
-  function renderModule(m) {
+  function renderModule(m, lessonId) {
     const idx = PHYS.modules.indexOf(m);
     const next = PHYS.modules[idx + 1];
+    const lesson = lessonId && PHYS.lessons.find((l) => l.id === lessonId && l.module === m.id);
     view.innerHTML = `
       <div class="module-hero">
         <div>
@@ -229,55 +248,23 @@
           <h1>${m.title}</h1>
           <p>${m.intro}</p>
         </div>
+        <div class="card module-mastery">${skillBars(m.id)}</div>
       </div>
 
-      <nav class="steps" aria-label="שלבי המודול">
-        <a href="#" data-jump="learn">📘 <b>הסבר</b></a>
-        <a href="#" data-jump="watch">🎬 <b>צפייה</b></a>
-        <a href="#" data-jump="play">🎮 <b>משחק</b></a>
+      <nav class="steps" aria-label="חלקי המודול">
+        <a href="#" data-jump="lessons">📘 <b>שיעורים</b></a>
         <a href="#" data-jump="practice">✏️ <b>תרגול</b></a>
+        <a href="#" data-jump="summary">📄 <b>סיכום</b></a>
+        <a href="#" data-jump="watch">🎬 <b>סרטונים</b></a>
       </nav>
 
-      <section id="learn">
-        <div class="section-title"><span class="badge-step badge-learn">1</span><div><h2>הסבר קצר</h2><p>קודם התמונה בראש, אחר כך הכללים</p></div></div>
-        <div class="card intuition" style="--mod:${m.color}">
-          <div class="intuition-label">💡 התמונה בראש</div>
-          <div class="intuition-body">${m.intuition.picture}</div>
-          <div class="try-it">
-            <div><strong>🎮 נסו בעצמכם:</strong> ${m.intuition.tryIt}</div>
-            <button type="button" class="btn btn-sm btn-primary" data-jump="play">לסימולציה ←</button>
-          </div>
-        </div>
-        <h3 style="margin:22px 0 12px">הכללים בקצרה</h3>
-        <div class="grid-2">
-          ${m.notes.map((n) => `<div class="card note-card"><h3>${n.title}</h3>${n.html}</div>`).join("")}
-        </div>
-        ${m.id === "acceleration" ? '<div class="card picker" data-picker style="margin-top:16px"></div>' : ""}
-        <div class="grid-2" style="margin-top:16px">
-          <div class="card">
-            <h3>נוסחאות המודול</h3>
-            <div class="grid-2" style="gap:10px">
-              ${m.formulas.map((f) => `<div class="formula-card"><div class="f-name">${f.name}</div><div class="f-tex">$$${f.tex}$$</div></div>`).join("")}
-            </div>
-          </div>
-          <div class="stack">
-            ${m.callouts.map((c) => `<div class="callout callout-${c.kind}">${c.html}</div>`).join("")}
-          </div>
-        </div>
-      </section>
-
-      <section id="watch">
-        <div class="section-title"><span class="badge-step badge-watch">2</span><div><h2>צפייה</h2><p>סרטונים קצרים בעברית – לחצו לניגון</p></div></div>
-        <div class="grid-2">${m.videos.map(videoCard).join("")}</div>
-      </section>
-
-      <section id="play">
-        <div class="section-title"><span class="badge-step badge-play">3</span><div><h2>משחק</h2><p>${m.id === "vectors" ? "שחקו עם וקטורים וראו איך השקול נבנה" : "שנו את הנתונים וראו את התנועה והגרפים משתנים ביחד"}</p></div></div>
-        <div class="card" data-sim></div>
+      <section id="lessons">
+        <div class="section-title"><span class="badge-step badge-learn">1</span><div><h2>שיעורים</h2><p>רעיון אחד בכל פעם: מנחשים, רואים, מבינים, פותרים</p></div></div>
+        <div data-lessons></div>
       </section>
 
       <section id="practice">
-        <div class="section-title"><span class="badge-step badge-practice">4</span><div><h2>תרגול</h2><p>דוגמאות פתורות, ואז שאלות לבד</p></div></div>
+        <div class="section-title"><span class="badge-step badge-practice">2</span><div><h2>תרגול</h2><p>דוגמאות פתורות, ואז שאלות לבד – עם משוב על כל טעות</p></div></div>
         <h3>דוגמאות פתורות צעד-אחר-צעד</h3>
         <div data-worked>
           ${m.worked.map((w, i) => `
@@ -294,78 +281,101 @@
         <div data-quiz></div>
       </section>
 
+      <section id="summary">
+        <div class="section-title"><span class="badge-step badge-play">3</span><div><h2>סיכום ומעבדה חופשית</h2><p>כל הכללים במקום אחד, וסימולציה לשחק איתה</p></div></div>
+        <div class="card intuition" style="--mod:${m.color}">
+          <div class="intuition-label">💡 התמונה בראש</div>
+          <div class="intuition-body">${m.intuition.picture}</div>
+        </div>
+        <div class="grid-2" style="margin-top:16px">
+          ${m.notes.map((n) => `<div class="card note-card"><h3>${n.title}</h3>${n.html}</div>`).join("")}
+        </div>
+        ${m.id === "acceleration" ? '<div class="card picker" data-picker style="margin-top:16px"></div>' : ""}
+        <div class="grid-2" style="margin-top:16px">
+          <div class="card">
+            <h3>נוסחאות המודול</h3>
+            <div class="grid-2" style="gap:10px">
+              ${m.formulas.map((f) => `<div class="formula-card"><div class="f-name">${f.name}</div><div class="f-tex">$$${f.tex}$$</div></div>`).join("")}
+            </div>
+          </div>
+          <div class="stack">${m.callouts.map((c) => `<div class="callout callout-${c.kind}">${c.html}</div>`).join("")}</div>
+        </div>
+        <h3 style="margin-top:24px">🧪 מעבדה חופשית</h3>
+        <div class="card" data-sim></div>
+      </section>
+
+      <section id="watch">
+        <div class="section-title"><span class="badge-step badge-watch">4</span><div><h2>סרטונים</h2><p>הסבר נוסף בקול אחר – רשות</p></div></div>
+        <div class="grid-2">${m.videos.map(videoCard).join("")}</div>
+      </section>
+
       <div class="card" style="margin-top:32px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">
         <div><strong>סיימתם את המודול?</strong> <span style="color:var(--text-dim)">${next ? "ממשיכים הלאה:" : "סיימתם את כל החומר – כל הכבוד! 🎉"}</span></div>
         ${next ? `<a class="btn btn-primary" href="#${next.id}">מודול ${next.num}: ${next.short} ←</a>` : `<a class="btn" href="#home">חזרה לדף הבית</a>`}
       </div>`;
 
-    PHYS.renderMath(view.querySelector(".module-hero"));
-    PHYS.renderMath(view.querySelector("#learn"));
-    PHYS.renderMath(view.querySelector("#watch"));
-    PHYS.renderMath(view.querySelector("[data-worked]"));
+    ["module-hero", "#summary", "#watch", "[data-worked]"].forEach((sel) =>
+      PHYS.renderMath(view.querySelector(sel.startsWith("#") || sel.startsWith("[") ? sel : "." + sel)));
+
+    const lessonsRoot = view.querySelector("[data-lessons]");
+    if (lesson) active.push(PHYS.renderLesson(lessonsRoot, lesson));
+    else PHYS.renderLessonList(lessonsRoot, m.id);
 
     const pickerRoot = view.querySelector("[data-picker]");
     if (pickerRoot) PHYS.createEquationPicker(pickerRoot);
 
-    // Videos: load the iframe only on click
     view.querySelectorAll("[data-yt]").forEach((b) => b.addEventListener("click", () => {
       const id = b.dataset.yt;
       const iframe = document.createElement("iframe");
       iframe.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&hl=he`;
       iframe.title = b.getAttribute("aria-label");
-      iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+      iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
       iframe.referrerPolicy = "strict-origin-when-cross-origin";
       iframe.allowFullscreen = true;
-      iframe.loading = "lazy";
       b.replaceWith(iframe);
     }));
     view.querySelectorAll("[data-watched]").forEach((b) => b.addEventListener("click", () => {
-      const id = "v:" + b.dataset.watched;
-      const on = !PHYS.progress.isDone(id);
-      PHYS.progress.mark(id, on);
+      const on = !PHYS.mastery.isWatched(b.dataset.watched);
+      PHYS.mastery.setWatched(b.dataset.watched, on);
       b.classList.toggle("is-done", on);
       b.setAttribute("aria-pressed", String(on));
       b.textContent = on ? "✓ צפיתי" : "סמנו שצפיתם";
     }));
 
     const simRoot = view.querySelector("[data-sim]");
-    if (m.id === "vectors") activeSims.push(PHYS.createVectorSim(simRoot));
-    else activeSims.push(PHYS.createKinSim(simRoot, { mode: m.id === "velocity" ? "cv" : "ca" }));
+    if (m.id === "vectors") active.push(PHYS.createVectorSim(simRoot));
+    else active.push(PHYS.createKinSim(simRoot, { mode: m.id === "velocity" ? "cv" : "ca" }));
 
-    PHYS.renderQuiz(view.querySelector("[data-quiz]"), m.id);
+    active.push(PHYS.renderQuiz(view.querySelector("[data-quiz]"), m.id));
+    return !!lesson;
   }
 
-  // Any [data-jump] (step bar, hints, "try it") scrolls within the page;
-  // the URL hash is reserved for routing between modules.
-  document.addEventListener("click", (e) => {
-    const a = e.target.closest("[data-jump]");
-    if (!a) return;
-    const target = document.getElementById(a.dataset.jump);
-    if (!target) return;
-    e.preventDefault();
-    target.scrollIntoView({ behavior: "smooth", block: "start" });
-  });
-
   /* ---------- router ---------- */
+  let lastModule = null;
   function route() {
-    activeSims.forEach((s) => s.destroy && s.destroy());
-    activeSims = [];
-    const id = (location.hash || "#home").slice(1);
-    const m = PHYS.modules.find((x) => x.id === id);
+    active.forEach((s) => s.destroy && s.destroy());
+    active = [];
+    const [modId, lessonId] = (location.hash || "#home").slice(1).split("/");
+    const m = PHYS.modules.find((x) => x.id === modId);
     view.classList.remove("view-enter");
-    if (m) renderModule(m); else renderHome();
+    let inLesson = false;
+    if (m) inLesson = renderModule(m, lessonId); else renderHome();
     void view.offsetWidth; view.classList.add("view-enter");
     document.querySelectorAll(".tabs a").forEach((a) => {
       const on = a.dataset.route === (m ? m.id : "home");
       a.classList.toggle("active", on);
       if (on) {
         a.setAttribute("aria-current", "page");
-        const nav = a.parentElement; // keep the active tab visible on narrow screens
+        const nav = a.parentElement;
         if (nav.scrollWidth > nav.clientWidth) a.scrollIntoView({ block: "nearest", inline: "nearest" });
       } else a.removeAttribute("aria-current");
     });
-    document.title = (m ? m.short + " · " : "") + "פיזיקה י' – וקטורים וקינמטיקה";
-    window.scrollTo(0, 0);
+    const lesson = inLesson && PHYS.lessons.find((l) => l.id === lessonId);
+    document.title = (lesson ? lesson.title + " · " : m ? m.short + " · " : "") + "פיזיקה י' – וקטורים וקינמטיקה";
+    // Opening a lesson (or coming back from one to the same module) lands on the lessons section
+    if (inLesson || (m && lastModule === m.id)) document.getElementById("lessons").scrollIntoView();
+    else window.scrollTo(0, 0);
+    lastModule = m ? m.id : null;
     renderProgress();
   }
   window.addEventListener("hashchange", route);

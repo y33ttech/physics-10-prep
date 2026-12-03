@@ -358,6 +358,23 @@ window.PHYS = window.PHYS || {};
     }
   ];
 
+  /* Skills: what mastery is measured on ----------------------------- */
+  PHYS.skills = [
+    { id: "vec-concept", module: "vectors", name: "סקלר מול וקטור" },
+    { id: "vec-add", module: "vectors", name: "חיבור וקטורים" },
+    { id: "vec-sub", module: "vectors", name: "חיסור וקטורים" },
+    { id: "vec-comp", module: "vectors", name: "רכיבים וזוויות" },
+    { id: "cv-motion", module: "velocity", name: "נוסחת מקום-זמן" },
+    { id: "cv-units", module: "velocity", name: "המרת יחידות" },
+    { id: "cv-disp", module: "velocity", name: "העתק מול דרך" },
+    { id: "cv-graphs", module: "velocity", name: "קריאת גרף x(t)" },
+    { id: "cv-meet", module: "velocity", name: "בעיות מפגש" },
+    { id: "ca-concept", module: "acceleration", name: "מהי תאוצה" },
+    { id: "ca-sign", module: "acceleration", name: "מאיץ או מאט (סימנים)" },
+    { id: "ca-eq", module: "acceleration", name: "בחירת נוסחה ופתרון" },
+    { id: "ca-graphs", module: "acceleration", name: "גרפים בתאוצה קבועה" }
+  ];
+
   /* Formula drawer ------------------------------------------------ */
   PHYS.formulaSheet = [
     {

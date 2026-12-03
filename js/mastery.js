@@ -1,0 +1,108 @@
+/* ============================================================
+   Mastery: what the student can actually do, per skill.
+   - Each assessed item (question, variant, challenge) stores the
+     score of its first resolution in that sitting.
+   - Skill mastery = average of the last 6 scores for that skill,
+     shown only once there are at least 2.
+   - Lessons store how far the student got.
+   Old completion data (phys10-progress-v1) is migrated, not wiped.
+   ============================================================ */
+window.PHYS = window.PHYS || {};
+
+(function () {
+  const KEY = "phys10-mastery-v2";
+  const OLD = "phys10-progress-v1";
+  const MIN_EVIDENCE = 2;
+  const WINDOW = 6;
+
+  function load() {
+    try {
+      const d = JSON.parse(localStorage.getItem(KEY));
+      if (d && d.records) return d;
+    } catch (e) {}
+    // First run: migrate the old completion store if present
+    const d = { records: [], solved: {}, watched: {}, lessons: {} };
+    try {
+      const old = JSON.parse(localStorage.getItem(OLD)) || {};
+      for (const k of Object.keys(old)) {
+        if (k.startsWith("v:")) d.watched[k.slice(2)] = 1;
+        if (k.startsWith("q:")) d.solved[k.slice(2)] = 1;
+      }
+      d.migrated = Object.keys(old).length > 0;
+    } catch (e) {}
+    return d;
+  }
+  let data = load();
+  const listeners = [];
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {}
+    listeners.forEach((f) => f());
+  }
+
+  /* Score of one attempt.
+     attempts = wrong tries before success; hints = hint levels opened. */
+  function scoreOf({ correct, wrong = 0, hints = 0, solution = false, skipped = false }) {
+    if (skipped || solution) return 0.1;
+    if (!correct) return 0;
+    return Math.max(0.3, 1 - 0.3 * wrong - 0.15 * hints);
+  }
+
+  PHYS.mastery = {
+    scoreOf,
+    onChange(f) { listeners.push(f); },
+
+    /* item: stable id; skill: skill id; outcome: see scoreOf */
+    record(item, skill, outcome) {
+      if (!skill) return;
+      const score = scoreOf(outcome);
+      data.records.push({ item, skill, score: Math.round(score * 100) / 100, at: Date.now() });
+      if (data.records.length > 2000) data.records = data.records.slice(-2000);
+      if (outcome.correct) data.solved[item.split("~")[0]] = 1;
+      save();
+      return score;
+    },
+
+    isSolved: (id) => !!data.solved[id],
+    isWatched: (id) => !!data.watched[id],
+    setWatched(id, on) { if (on) data.watched[id] = 1; else delete data.watched[id]; save(); },
+
+    /* null until there is enough evidence */
+    skill(skillId) {
+      const rs = data.records.filter((r) => r.skill === skillId).slice(-WINDOW);
+      if (rs.length < MIN_EVIDENCE) return { value: null, n: rs.length };
+      return { value: rs.reduce((s, r) => s + r.score, 0) / rs.length, n: rs.length };
+    },
+    overall() {
+      const vals = PHYS.skills.map((s) => PHYS.mastery.skill(s.id).value).filter((v) => v !== null);
+      return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
+    },
+
+    lesson: (id) => data.lessons[id] || { step: 0, done: false },
+    setLesson(id, patch) { data.lessons[id] = { ...PHYS.mastery.lesson(id), ...patch }; save(); },
+    lessonsDone: () => PHYS.lessons.filter((l) => data.lessons[l.id] && data.lessons[l.id].done).length,
+
+    /* The one thing to do next */
+    recommend() {
+      const weak = PHYS.skills
+        .map((s) => ({ s, m: PHYS.mastery.skill(s.id) }))
+        .filter((x) => x.m.value !== null && x.m.value < 0.6)
+        .sort((a, b) => a.m.value - b.m.value)[0];
+      if (weak) {
+        const lesson = PHYS.lessons.find((l) => l.skills.includes(weak.s.id));
+        return { kind: "weak", skill: weak.s, mastery: weak.m.value, lesson };
+      }
+      const next = PHYS.lessons.find((l) => !PHYS.mastery.lesson(l.id).done);
+      if (next) return { kind: "lesson", lesson: next };
+      const lowest = PHYS.skills
+        .map((s) => ({ s, m: PHYS.mastery.skill(s.id) }))
+        .sort((a, b) => (a.m.value ?? -1) - (b.m.value ?? -1))[0];
+      return { kind: "practice", skill: lowest.s, mastery: lowest.m.value };
+    },
+
+    reset() {
+      data = { records: [], solved: {}, watched: {}, lessons: {} };
+      try { localStorage.removeItem(OLD); } catch (e) {}
+      save();
+    }
+  };
+})();

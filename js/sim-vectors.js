@@ -49,9 +49,22 @@ PHYS.drawArrow = function (ctx, x1, y1, x2, y2, color, opts) {
   ctx.restore();
 };
 
-PHYS.createVectorSim = function (root) {
+PHYS.createVectorSim = function (root, opts) {
+  opts = opts || {};
   const RANGE = 10; // world units shown from centre to the nearest edge
   const state = { A: { x: 4, y: 3 }, B: { x: 2, y: -4 }, mode: "add", anim: 1, showParallelogram: false };
+  // Lesson API: opts.init {A,B,mode}, opts.lock ["A","B","mode"], opts.onChange(state)
+  if (opts.init) {
+    if (opts.init.A) state.A = { ...opts.init.A };
+    if (opts.init.B) state.B = { ...opts.init.B };
+    if (opts.init.mode) state.mode = opts.init.mode;
+  }
+  const LOCK = new Set(opts.lock || []);
+  const getState = () => {
+    const s = state.mode === "add" ? 1 : -1;
+    return { A: { ...state.A }, B: { ...state.B }, mode: state.mode, R: { x: state.A.x + s * state.B.x, y: state.A.y + s * state.B.y } };
+  };
+  const notify = () => { if (opts.onChange) opts.onChange(getState()); };
   let drag = null;
   let animStart = 0;
 
@@ -269,7 +282,11 @@ PHYS.createVectorSim = function (root) {
       <div class="row"><span class="k">θ (from +x)</span><b>${angTxt}</b></div>`;
     root.querySelector("[data-legend-r]").textContent = sub ? "R = A − B = A + (−B)" : "R = A + B";
     root.querySelector("[data-legend-b]").textContent = sub ? "B , −B" : "B";
-    root.querySelectorAll("[data-mode]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === state.mode)));
+    root.querySelectorAll("[data-mode]").forEach((b) => { b.setAttribute("aria-pressed", String(b.dataset.mode === state.mode)); b.disabled = LOCK.has("mode"); });
+    ["A", "B"].forEach((v) => {
+      if (!LOCK.has(v)) return;
+      [sliders[v + "x"], sliders[v + "y"]].forEach((el) => { el.disabled = true; el.closest(".slider-row").classList.add("is-locked"); });
+    });
   }
 
   function animate() {
@@ -289,14 +306,14 @@ PHYS.createVectorSim = function (root) {
   root.querySelectorAll("[data-mode]").forEach((b) =>
     b.addEventListener("click", () => {
       if (state.mode === b.dataset.mode) return;
-      state.mode = b.dataset.mode; updateUI(); animate();
+      state.mode = b.dataset.mode; updateUI(); animate(); notify();
     }));
   root.querySelector('[data-act="replay"]').addEventListener("click", animate);
   root.querySelector('[data-act="para"]').addEventListener("change", (e) => { state.showParallelogram = e.target.checked; draw(); });
   Object.entries(sliders).forEach(([k, el]) =>
     el.addEventListener("input", () => {
       state[k[0]][k[1]] = parseFloat(el.value);
-      state.anim = 1; updateUI(); draw();
+      state.anim = 1; updateUI(); draw(); notify();
     }));
 
   const snap = (v) => Math.max(-8, Math.min(8, Math.round(v * 2) / 2));
@@ -309,8 +326,9 @@ PHYS.createVectorSim = function (root) {
     const a = toPx(state.A), b = toPx(state.B);
     const da = Math.hypot(p.x - a.x, p.y - a.y), db = Math.hypot(p.x - b.x, p.y - b.y);
     const hit = 26;
-    if (Math.min(da, db) > hit) return;
-    drag = da <= db ? "A" : "B";
+    const dA = LOCK.has("A") ? Infinity : da, dB = LOCK.has("B") ? Infinity : db;
+    if (Math.min(dA, dB) > hit) return;
+    drag = dA <= dB ? "A" : "B";
     canvas.setPointerCapture(e.pointerId);
     state.anim = 1;
     e.preventDefault();
@@ -327,7 +345,7 @@ PHYS.createVectorSim = function (root) {
     canvas.style.cursor = "grabbing";
     const w = toWorld(p.x, p.y);
     state[drag] = { x: snap(w.x), y: snap(w.y) };
-    updateUI(); draw();
+    updateUI(); draw(); notify();
   });
   const end = () => { if (drag) { drag = null; draw(); } };
   canvas.addEventListener("pointerup", end);
@@ -342,5 +360,10 @@ PHYS.createVectorSim = function (root) {
   ro.observe(canvas.parentElement);
   layout(); updateUI(); draw();
 
-  return { redraw: () => { layout(); draw(); }, destroy: () => ro.disconnect() };
+  return {
+    redraw: () => { layout(); draw(); },
+    destroy: () => ro.disconnect(),
+    getState,
+    set(v) { if (v.A) state.A = { ...v.A }; if (v.B) state.B = { ...v.B }; if (v.mode) state.mode = v.mode; state.anim = 1; updateUI(); draw(); }
+  };
 };

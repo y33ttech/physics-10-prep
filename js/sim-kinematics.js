@@ -15,6 +15,10 @@ PHYS.createKinSim = function (root, opts) {
     stopAtRest: false,
     twoBodies: false, xB: 60, vB: -4
   };
+  // Lesson API: opts.init presets values, opts.lock disables controls,
+  // opts.hidePresets hides the scenario buttons, opts.onChange(state) fires on input.
+  Object.assign(s, opts.init || {});
+  const LOCK = new Set(opts.lock || []);
 
   const PRESETS = MODE === "cv"
     ? [
@@ -389,7 +393,25 @@ PHYS.createKinSim = function (root, opts) {
     if (bc) bc.hidden = !s.twoBodies;
     const lb = $("[data-legend-b]");
     if (lb) lb.hidden = !s.twoBodies;
+    root.querySelectorAll("[data-k]").forEach((el) => {
+      if (!LOCK.has(el.dataset.k)) return;
+      el.disabled = true;
+      const row = el.closest(".slider-row, .toggle");
+      if (row) { row.classList.add("is-locked"); row.title = "נעול בתרגיל הזה"; }
+    });
   }
+  function getState() {
+    const ts = stopTime();
+    const m = meeting();
+    return {
+      x0: s.x0, v0: s.v0, a: s.a, t: s.t, stopAtRest: s.stopAtRest, twoBodies: s.twoBodies, xB: s.xB, vB: s.vB,
+      x: stateAt(s.t).x, v: stateAt(s.t).v,
+      xAt: (t) => stateAt(t).x, vAt: (t) => stateAt(t).v, xBAt: (t) => xB(t),
+      stopTime: ts, stopX: ts === null ? null : stateAt(ts).x,
+      meet: m && !m.never ? { t: m.t, x: m.x } : null
+    };
+  }
+  const notify = () => { if (opts.onChange) opts.onChange(getState()); };
   function setPlaying(p) {
     const was = s.playing;
     s.playing = p;
@@ -420,13 +442,14 @@ PHYS.createKinSim = function (root, opts) {
       const k = el.dataset.k;
       s[k] = el.type === "checkbox" ? el.checked : parseFloat(el.value);
       if (k === "twoBodies") fitAll();
-      syncControls(); drawAll();
+      syncControls(); drawAll(); notify();
     }));
   root.querySelectorAll("[data-preset]").forEach((b) =>
     b.addEventListener("click", () => {
       Object.assign(s, PRESETS[+b.dataset.preset].set);
-      s.t = 0; fitAll(); syncControls(); drawAll(); setPlaying(true);
+      s.t = 0; fitAll(); syncControls(); drawAll(); setPlaying(true); notify();
     }));
+  if (opts.hidePresets) { const g = $("[data-preset]"); if (g) g.closest(".control-group").remove(); }
 
   let lastW = 0;
   const ro = new ResizeObserver(() => {
@@ -437,8 +460,13 @@ PHYS.createKinSim = function (root, opts) {
   ro.observe(root);
   fitAll(); syncControls(); drawAll();
 
+  if (opts.autoPlay) setPlaying(true);
+
   return {
     redraw: () => { fitAll(); drawAll(); },
-    destroy: () => { s.playing = false; ro.disconnect(); }
+    destroy: () => { s.playing = false; ro.disconnect(); },
+    getState,
+    set(values, play) { setPlaying(false); Object.assign(s, values); s.t = 0; fitAll(); syncControls(); drawAll(); if (play) setPlaying(true); },
+    play() { s.t = 0; setPlaying(true); }
   };
 };

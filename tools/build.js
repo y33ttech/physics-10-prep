@@ -16,18 +16,33 @@ const read = (f) => fs.readFileSync(path.join(ROOT, f), "utf8");
 const ctx = {};
 ctx.window = ctx;
 vm.createContext(ctx);
-for (const f of ["data/curriculum.js", "data/questions.js"]) vm.runInContext(read(f), ctx, { filename: f });
-const { modules, questions, difficultyLabel } = ctx.window.PHYS;
+for (const f of ["data/curriculum.js", "data/questions.js", "data/lessons.js"]) vm.runInContext(read(f), ctx, { filename: f });
+const { modules, questions, difficultyLabel, lessons } = ctx.window.PHYS;
 
 const letters = ["א", "ב", "ג", "ד", "ה"];
-const total = modules.reduce((n, m) => n + m.videos.length, 0) + questions.length;
+const total = lessons.length;
+
+function lessonHtml(l) {
+  const stepHtml = (s) => {
+    if (s.type === "text") return `${s.title ? `<h5>${s.title}</h5>` : ""}${s.html}`;
+    if (s.type === "predict") return `<p><strong>נחשו:</strong> ${s.prompt}</p><ol type="a">${s.options.map((o) => `<li>${o}</li>`).join("")}</ol><details><summary>התשובה</summary><p>${s.reveal}</p></details>`;
+    if (s.type === "sim") return `<p><strong>בסימולציה:</strong> ${s.caption || ""}</p>`;
+    if (s.type === "challenge") return `<p><strong>אתגר בסימולציה:</strong> ${s.goal}</p><details><summary>רמז</summary><p>${s.hint}</p></details>`;
+    if (s.type === "question") { const q = questions.find((x) => x.id === s.id); return q ? `<p><strong>בדקו את עצמכם:</strong> ${q.prompt}</p>` : ""; }
+    return "";
+  };
+  return `<article><h4>${l.title}</h4><p><em>${l.tagline}</em></p><p><strong>הבעיה:</strong> ${l.hook}</p><ol>${l.steps.map((s) => `<li>${stepHtml(s)}</li>`).join("")}</ol><p><strong>מה למדנו:</strong> ${l.takeaway}</p></article>`;
+}
 
 function moduleHtml(m) {
   const qs = questions.filter((q) => q.module === m.id);
+  const ls = lessons.filter((l) => l.module === m.id);
   return `
 <section id="static-${m.id}">
   <h2>מודול ${m.num}: ${m.title}</h2>
   <p>${m.intro}</p>
+  <h3>שיעורים מודרכים (${ls.length})</h3>
+  ${ls.map(lessonHtml).join("\n  ")}
   <h3>התמונה בראש</h3>
   ${m.intuition.picture}
   <p><strong>נסו בעצמכם:</strong> ${m.intuition.tryIt}</p>
@@ -54,14 +69,14 @@ function moduleHtml(m) {
 const staticHtml = `<!-- STATIC:START -->
 <div class="static-fallback">
 <h1>פיזיקה לכיתה י' – וקטורים וקינמטיקה</h1>
-<p>אתר ללמידה עצמית: ${modules.length} מודולים, ${modules.reduce((n, m) => n + m.worked.length, 0)} דוגמאות פתורות, ${questions.length} שאלות תרגול עם רמז ופתרון מלא, ${modules.reduce((n, m) => n + m.videos.length, 0)} סרטונים, וסימולציות אינטראקטיביות (וקטורים ותנועה בקו ישר). הסימולציות, הבדיקה האוטומטית של התשובות ומעקב ההתקדמות דורשים JavaScript.</p>
+<p>אתר ללמידה עצמית: ${modules.length} מודולים ו-${lessons.length} שיעורים מודרכים. בכל שיעור מנחשים, רואים את התופעה בסימולציה, מבינים למה, ופותרים לבד – כולל אתגרים בסימולציה שנבדקים אוטומטית. יש גם ${questions.length} שאלות תרגול (בחירה, מספר, בניית וקטור, קריאת גרף ופתרון בשלבים) עם משוב על כל טעות נפוצה, רמזים בשלבים ושאלות דומות להמשך תרגול, ${modules.reduce((n, m) => n + m.worked.length, 0)} דוגמאות פתורות ו-${modules.reduce((n, m) => n + m.videos.length, 0)} סרטונים. מדידת השליטה לפי נושא, הסימולציות והבדיקה האוטומטית דורשים JavaScript.</p>
 ${modules.map(moduleHtml).join("\n").replace(/<(?![a-zA-Z\/!])/g, "&lt;")}
 </div>
 <!-- STATIC:END -->`;
 
 // Version stamp from the content of every local asset
-const assets = ["styles/custom.css", "data/curriculum.js", "data/questions.js", "js/sim-vectors.js", "js/sim-kinematics.js",
-  "js/quiz-engine.js", "js/equation-picker.js", "js/app.js"];
+const assets = ["styles/custom.css", "data/curriculum.js", "data/questions.js", "data/lessons.js", "js/sim-vectors.js",
+  "js/sim-kinematics.js", "js/mastery.js", "js/quiz-engine.js", "js/equation-picker.js", "js/lesson-engine.js", "js/app.js"];
 const hash = crypto.createHash("sha1");
 for (const a of assets) hash.update(read(a).replace(/\r\n/g, "\n"));
 const ver = hash.digest("hex").slice(0, 8);
@@ -69,7 +84,7 @@ const ver = hash.digest("hex").slice(0, 8);
 const norm = (s) => s.replace(/\r\n/g, "\n");
 const before = norm(read("index.html"));
 let after = before.replace(/<!-- STATIC:START -->[\s\S]*?<!-- STATIC:END -->/, staticHtml);
-after = after.replace(/(<span id="progress-text">)[^<]*(<\/span>)/, (_, open, close) => `${open}0 / ${total} הושלם${close}`);
+after = after.replace(/(<span id="progress-text">)[^<]*(<\/span>)/, (_, open, close) => `${open}שיעורים 0 / ${total} · שליטה —${close}`);
 for (const a of assets) {
   const esc = a.replace(/[.\/]/g, (c) => "\\" + c);
   after = after.replace(new RegExp(`((?:src|href)=")${esc}(?:\\?v=[0-9a-f]+)?(")`, "g"), `$1${a}?v=${ver}$2`);
