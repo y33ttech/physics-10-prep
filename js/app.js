@@ -234,6 +234,14 @@
         ${journeyMap()}
       </section>
 
+      <section class="home-section">
+        <a class="exam-promo" href="#exam">
+          <span class="exam-promo-icon">${I("pencil")}</span>
+          <span><strong>מוכנים לבדוק את עצמכם?</strong><span>מבחן מעורב בלי רמזים, עם שעון אופציונלי, ניקוד לכל סעיף ודוח מפורט בסוף.</span></span>
+          ${I("arrow-left")}
+        </a>
+      </section>
+
       <section class="home-section scope">
         <div class="section-head"><h2>${I("doc")} מה יש כאן – ומה אין</h2></div>
         <ul class="plain-list">
@@ -385,14 +393,19 @@
     const [modId, sub] = (location.hash || "#home").slice(1).split("/");
     const m = PHYS.modules.find((x) => x.id === modId);
     const lesson = m && sub && PHYS.lessons.find((l) => l.id === sub && l.module === m.id);
-    document.body.classList.toggle("in-workspace", !!lesson);
+    const exam = modId === "exam";
+    const examRun = exam && sub === "run";
+    document.body.classList.toggle("in-workspace", !!lesson || examRun);
     view.classList.remove("view-enter");
     if (lesson) { view.innerHTML = ""; active.push(PHYS.renderLesson(view, lesson)); }
+    else if (examRun) { view.innerHTML = ""; active.push(PHYS.renderExamRun(view)); }
+    else if (exam && sub && sub.startsWith("report-")) active.push(PHYS.renderExamReport(view, +sub.slice(7) || 0));
+    else if (exam) active.push(PHYS.renderExamHome(view));
     else if (m) renderModule(m);
     else renderHome();
     void view.offsetWidth; view.classList.add("view-enter");
     document.querySelectorAll(".tabs a").forEach((a) => {
-      const on = a.dataset.route === (m ? m.id : "home");
+      const on = a.dataset.route === (exam ? "exam" : m ? m.id : "home");
       a.classList.toggle("active", on);
       if (on) {
         a.setAttribute("aria-current", "page");
@@ -400,7 +413,7 @@
         if (nav.scrollWidth > nav.clientWidth) a.scrollIntoView({ block: "nearest", inline: "nearest" });
       } else a.removeAttribute("aria-current");
     });
-    document.title = (lesson ? lesson.title + " · " : m ? m.short + " · " : "") + "מעבדת פיזיקה – כיתה י'";
+    document.title = (lesson ? lesson.title + " · " : exam ? "מבחן · " : m ? m.short + " · " : "") + "מעבדת פיזיקה – כיתה י'";
     if (m && !lesson && sub && sub.startsWith("practice-")) {
       currentQuiz.setSkill(sub.slice(9));
       document.getElementById("practice").scrollIntoView();

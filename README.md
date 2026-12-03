@@ -26,6 +26,9 @@ styles/custom.css          "lab notebook" design system: graph-paper light theme
 data/curriculum.js         modules, intuition, notes, formulas, videos, worked examples, skills, formula sheet
 data/questions.js          question bank: misconception answers, similar-question generators, new types
 data/lessons.js            the 12 guided lessons (steps, challenges with known solutions)
+data/exam.js               exam-style multi-part problems (credit per part, some with irrelevant data)
+js/exam-core.js            exam logic without DOM: choose questions, grade, diagnose (also used by the checker)
+js/exam.js                 exam mode screens: #exam setup + history, #exam/run, #exam/report-N
 js/icons.js                one line-icon set (PHYS.icon) – used instead of emojis
 js/sim-angle.js            angle explorer: why A_x = A cos θ (used in the components lesson)
 js/sim-vectors.js          vector sandbox (presets, locks, state API for lessons)

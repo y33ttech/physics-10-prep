@@ -119,7 +119,7 @@ window.PHYS = window.PHYS || {};
 
     reset() {
       data = { records: [], solved: {}, watched: {}, lessons: {} };
-      try { localStorage.removeItem(OLD); } catch (e) {}
+      try { localStorage.removeItem(OLD); localStorage.removeItem("phys10-exam-v1"); } catch (e) {}
       save();
     }
   };

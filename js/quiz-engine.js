@@ -29,16 +29,7 @@ PHYS.fmtNum = function (n) {
   let uid = 0;
 
   /* Match a numeric answer against known mistakes, then generic traps */
-  function diagnose(val, spec) {
-    const tol = spec.tolerance;
-    for (const m of spec.mistakes || []) {
-      if (Math.abs(val - m.value) <= Math.max(tol, Math.abs(m.value) * 0.005)) return m.msg;
-    }
-    if (val !== 0 && Math.abs(-val - spec.correctAnswer) <= tol) return "בדקו את <strong>הסימן</strong> (כיוון).";
-    if (Math.abs(val / 3.6 - spec.correctAnswer) <= tol || Math.abs(val * 3.6 - spec.correctAnswer) <= tol)
-      return "נראה כמו בעיית <strong>המרת יחידות</strong> (÷3.6).";
-    return "";
-  }
+  const diagnose = (val, spec) => PHYS.diagnoseNumber(val, spec);
 
   function numericInput(spec, uidStr) {
     return `<div class="q-answer">
@@ -132,7 +123,7 @@ PHYS.fmtNum = function (n) {
   }
 
   /* ---------- vector construction pad ---------- */
-  function mountVectorPad(holder, q, onInput) {
+  function mountVectorPad(holder, q, onInput, init) {
     holder.innerHTML = `<div class="canvas-wrap"><canvas aria-label="לוח לבניית וקטור"></canvas></div>
       <div class="vec-inputs">
         <label>R<sub>x</sub> <input class="num-input sm" data-c="x" type="text" inputmode="decimal" dir="ltr" value="0"></label>
@@ -140,7 +131,8 @@ PHYS.fmtNum = function (n) {
       </div>`;
     const canvas = holder.querySelector("canvas");
     canvas.style.touchAction = "none";
-    const R = { x: 1, y: 1 };
+    const R = init ? { ...init } : { x: 1, y: 1 };
+    let touched = !!init;
     const RANGE = 7;
     let view, dragging = false;
     const toPx = (p) => ({ x: view.cx + p.x * view.s, y: view.cy - p.y * view.s });
@@ -185,38 +177,27 @@ PHYS.fmtNum = function (n) {
       const p = pos(e);
       R.x = Math.max(-RANGE, Math.min(RANGE, Math.round((p.x - view.cx) / view.s)));
       R.y = Math.max(-RANGE, Math.min(RANGE, Math.round((view.cy - p.y) / view.s)));
-      syncInputs(); draw(); onInput();
+      touched = true; syncInputs(); draw(); onInput();
     }
     canvas.addEventListener("pointermove", move);
     const end = () => { dragging = false; draw(); };
     canvas.addEventListener("pointerup", end); canvas.addEventListener("pointercancel", end);
     [ix, iy].forEach((el) => el.addEventListener("input", () => {
       const v = PHYS.parseNumber(el.value);
-      if (!isNaN(v)) { R[el.dataset.c] = Math.max(-RANGE, Math.min(RANGE, v)); draw(); onInput(); }
+      if (!isNaN(v)) { R[el.dataset.c] = Math.max(-RANGE, Math.min(RANGE, v)); touched = true; draw(); onInput(); }
     }));
     let lastW = 0;
     const ro = new ResizeObserver(() => { const w = holder.clientWidth; if (w && w !== lastW) { lastW = w; draw(); } });
     ro.observe(holder);
     document.addEventListener("phys-theme", draw);
     syncInputs();
-    return { value: () => ({ ...R }), destroy: () => { ro.disconnect(); document.removeEventListener("phys-theme", draw); } };
+    return { value: () => ({ ...R }), touched: () => touched, destroy: () => { ro.disconnect(); document.removeEventListener("phys-theme", draw); } };
   }
 
-  function diagnoseVector(R, q) {
-    const s = q.op === "add" ? 1 : -1;
-    const eq = (u, v) => Math.abs(u.x - v.x) < 1e-9 && Math.abs(u.y - v.y) < 1e-9;
-    const target = { x: q.A.x + s * q.B.x, y: q.A.y + s * q.B.y };
-    if (eq(R, target)) return { ok: true };
-    const other = { x: q.A.x - s * q.B.x, y: q.A.y - s * q.B.y };
-    const bMinusA = { x: q.B.x - q.A.x, y: q.B.y - q.A.y };
-    if (eq(R, other)) return { msg: q.op === "add" ? "בניתם את <strong>A − B</strong>. בחיבור מזיזים את B לראש של A בלי להפוך אותו." : "בניתם את <strong>A + B</strong>. בחיסור קודם הופכים את B (זה −B) ורק אז מחברים." };
-    if (eq(R, bMinusA)) return { msg: "בניתם את <strong>B − A</strong> – הכיוון הפוך. A − B הוא החץ <em>מהראש של B אל הראש של A</em>." };
-    if (eq(R, q.A) || eq(R, q.B)) return { msg: "זה אחד הווקטורים הנתונים. השקול משלב את שניהם." };
-    if (Math.abs(R.x - target.x) < 1e-9) return { msg: "הרכיב האופקי נכון ✓ בדקו את הרכיב <strong>האנכי</strong>." };
-    if (Math.abs(R.y - target.y) < 1e-9) return { msg: "הרכיב האנכי נכון ✓ בדקו את הרכיב <strong>האופקי</strong>." };
-    if (Math.abs(R.x - target.y) < 1e-9 && Math.abs(R.y - target.x) < 1e-9) return { msg: "החלפתם בין הרכיבים: הראשון הוא x (אופקי), השני y (אנכי)." };
-    return { msg: "" };
-  }
+  const diagnoseVector = (R, q) => PHYS.diagnoseVector(R, q);
+
+  PHYS.mountFigure = mountFigure;
+  PHYS.mountVectorPad = mountVectorPad;
 
   /* ---------- one question card ----------
      opts: { index, onResolved(score, outcome), compact } */

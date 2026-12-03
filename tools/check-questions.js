@@ -13,7 +13,7 @@ const ROOT = path.join(__dirname, "..");
 const ctx = {};
 ctx.window = ctx; // like a browser: window.PHYS is also the global PHYS
 vm.createContext(ctx);
-for (const f of ["data/curriculum.js", "data/questions.js", "data/lessons.js"]) {
+for (const f of ["data/curriculum.js", "data/questions.js", "data/exam.js", "data/lessons.js", "js/exam-core.js"]) {
   const src = fs.readFileSync(path.join(ROOT, f), "utf8");
   vm.runInContext(src, ctx, { filename: f });
 }
@@ -40,7 +40,15 @@ const expected = {
   "ca-06": Math.sqrt(5 ** 2 + 2 * 2 * 24), "ca-07": ((4 + 10) / 2) * 3,
   "ca-09": (() => { let d = 0, dt = 1e-4; for (let t = 0; t < 6; t += dt) d += Math.abs(12 - 3 * (t + dt / 2)) * dt; return d; })(),
   "ca-10": 10 / (0.5 * 2), "ca-12": (10 - 4) / 3, "ca-13": 0.5 * 4 * 12 - 0.5 * 2 * 6,
-  "ca-14": [(0 - 20) / 4, ((20 + 0) / 2) * 4]
+  "ca-14": [(0 - 20) / 4, ((20 + 0) / 2) * 4],
+  // exam problems
+  "ex-vec-1": [30, 30, hyp(30, 30), 45],
+  "ex-vec-2": [-6, 8, 10],
+  "ex-cv-1": [20, 3000 / 35, 20 * (3000 / 35)],
+  "ex-cv-2": [5, -10, -20, 60],
+  "ex-ca-1": [16, 40, 56, 4],
+  "ex-ca-2": [4, -12, (() => { let d = 0, dt = 1e-4; for (let t = 0; t < 6; t += dt) d += Math.abs(-8 + 2 * (t + dt / 2)) * dt; return d; })()],
+  "ex-ca-3": [4, -6, 78, 78 / 9]
 };
 const mcqKey = { "ca-15": 1, "vec-01": 2, "vec-02": 1, "vec-04": 1, "vec-07": 3, "cv-03": 1, "cv-04": 1, "ca-03": 1, "ca-08": 1, "ca-11": 1 };
 
@@ -197,6 +205,43 @@ for (const q of questions) {
 }
 lessons.forEach((l) => scanMath(l.id, l));
 modules.forEach((m) => scanMath(m.id, m));
+
+/* ---------- exam: grading and assembly ---------- */
+const P = ctx.window.PHYS;
+for (const q of questions) {
+  // the key scores full marks; every known mistake scores zero and names itself
+  const key = q.type === "mcq" ? q.correctIndex
+    : q.type === "vector" ? { x: q.A.x + (q.op === "add" ? 1 : -1) * q.B.x, y: q.A.y + (q.op === "add" ? 1 : -1) * q.B.y }
+    : q.type === "multi" ? q.parts.map((p) => String(p.correctAnswer)) : String(q.correctAnswer);
+  const g = P.gradeItem(q, key);
+  if (g.points !== g.max) fail(q.id, `exam grading: the correct answer scores ${g.points}/${g.max}`);
+  const blank = P.gradeItem(q, q.type === "multi" ? [] : null);
+  if (blank.points !== 0 || blank.parts.some((p) => !p.blank)) fail(q.id, "exam grading: a blank answer is not graded as blank/0");
+  P.examParts(q).forEach((part, i) => (part.mistakes || []).forEach((m) => {
+    const ans = q.type === "multi" ? q.parts.map((p, j) => (j === i ? String(m.value) : String(p.correctAnswer))) : String(m.value);
+    const r = P.gradeItem(q, ans).parts[i];
+    if (r.ok) fail(q.id, `exam grading: mistake ${m.value} is marked correct`);
+    else if (!r.msg) fail(q.id, `exam grading: mistake ${m.value} gets no diagnosis`);
+  }));
+  if (q.type === "multi" && q.parts.some((p) => !skillIds.has(p.skill || q.skill))) fail(q.id, "a part has an unknown skill");
+}
+const allMods = modules.map((m) => m.id);
+const configs = [];
+for (const length of ["short", "full"]) for (const mods of [allMods, ...allMods.map((m) => [m]), [allMods[0], allMods[2]]]) configs.push({ modules: mods, length });
+for (const c of configs) for (let seed = 1; seed <= 60; seed++) {
+  const items = P.buildExam(c, seed);
+  const ids = items.map((it) => it.id);
+  const tag = `exam ${c.length}/${c.modules.join("+")}#${seed}`;
+  if (items.length !== P.examLengths[c.length].items) { fail(tag, `has ${items.length} items`); break; }
+  if (new Set(ids).size !== ids.length) { fail(tag, "repeats a question"); break; }
+  if (ids.some((id) => id === "cv-08" || id === "cv-11")) { fail(tag, "uses a question that depends on the one before it"); break; }
+  const qs = items.map((it) => P.examQuestion(it));
+  if (qs.some((q) => !q || !c.modules.includes(q.module))) { fail(tag, "has a question from another module"); break; }
+  if (c.modules.some((m) => !qs.some((q) => q.module === m))) { fail(tag, "misses a chosen module"); break; }
+  if (!qs.some((q) => q.exam)) { fail(tag, "has no exam-style problem"); break; }
+  const again = P.buildExam(c, seed).map((it) => it.id + ":" + it.seed).join();
+  if (again !== items.map((it) => it.id + ":" + it.seed).join()) { fail(tag, "is not reproducible from its seed"); break; }
+}
 
 for (const s of skills) if (!lessons.some((l) => l.skills.includes(s.id))) fail(s.id, "skill has no lesson");
 for (const s of skills) if (questions.filter((q) => q.skill === s.id).length < 2) fail(s.id, "skill has fewer than 2 practice questions");
