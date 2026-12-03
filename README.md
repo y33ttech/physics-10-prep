@@ -21,15 +21,18 @@ Static HTML/CSS/JS. There is no build step to *run* the site, but run `tools/bui
 
 ```
 index.html                 app shell + generated static copy of the content (for no-JS readers)
-styles/custom.css          RTL design, dark/light themes
+styles/custom.css          "lab notebook" design system: graph-paper light theme (default), night-lab dark theme;
+                           canvas code reads colour tokens by name (--vel, --acc, --res, --vecA, --vecB, …)
 data/curriculum.js         modules, intuition, notes, formulas, videos, worked examples, skills, formula sheet
 data/questions.js          question bank: misconception answers, similar-question generators, new types
 data/lessons.js            the 12 guided lessons (steps, challenges with known solutions)
+js/icons.js                one line-icon set (PHYS.icon) – used instead of emojis
+js/sim-angle.js            angle explorer: why A_x = A cos θ (used in the components lesson)
 js/sim-vectors.js          vector sandbox (presets, locks, state API for lessons)
 js/sim-kinematics.js       1D motion lab (track + x(t), v(t), a(t), two-body meeting)
 js/mastery.js              per-skill mastery, lesson progress, recommendation, migration from v1
 js/quiz-engine.js          question cards: all types, feedback, hint ladder, variants
-js/lesson-engine.js        lesson player (step by step, skip after two tries)
+js/lesson-engine.js        full-screen lesson workspace: steps column + simulation stage, one step at a time
 js/equation-picker.js      "which equation?" helper for constant acceleration
 js/app.js                  routing (#module, #module/lessonId, #module/practice-skillId), home, header, drawer
 tools/build.js             writes the static copy + version stamps into index.html
