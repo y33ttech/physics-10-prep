@@ -544,3 +544,5 @@ main section[id] { scroll-margin-top: calc(var(--topbar-h, 108px) + 72px); }
 .hint-level + .hint-level { margin-top: 8px; padding-top: 8px; border-top: 1px dashed color-mix(in srgb, var(--acc) 40%, transparent); }
 .hint-num { display: inline-block; font-size: .72rem; font-weight: 800; color: var(--acc); border: 1px solid currentColor; border-radius: 99px; padding: 0 7px; margin-inline-end: 6px; }
 .weak-line { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--border); font-size: .92rem; color: var(--text-dim); }
+.verify-bar { margin-top: 12px; }
+.mcq button.sel-pending { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--card-2)); }

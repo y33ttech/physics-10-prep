@@ -27,9 +27,9 @@
   /* ---------- header: lessons done + mastery ---------- */
   function renderProgress() {
     const done = PHYS.mastery.lessonsDone(), total = PHYS.lessons.length;
-    const m = PHYS.mastery.overall();
+    const m = PHYS.mastery.overall(), c = PHYS.mastery.coverage();
     document.getElementById("progress-text").textContent =
-      `שיעורים ${done} / ${total} · שליטה ${m === null ? "—" : pct(m)}`;
+      `שיעורים ${done}/${total} · נושאים שנמדדו ${c.assessed}/${c.total}${m === null ? "" : ` · שליטה בהם ${pct(m)}`}`;
     const p = total ? Math.round((done / total) * 100) : 0;
     document.getElementById("progress-fill").style.width = p + "%";
     document.getElementById("progress-bar").setAttribute("aria-valuenow", String(p));
@@ -188,7 +188,7 @@
         ${nextStepCard()}
         <div class="card mastery-card">
           <h3>מה אתם כבר יודעים</h3>
-          <p class="muted">לפי התשובות שלכם – ניסיון ראשון שווה יותר, ופתרון שנחשף שווה מעט.</p>
+          <p class="muted">נמדדו <strong>${PHYS.mastery.coverage().assessed} מתוך ${PHYS.mastery.coverage().total}</strong> נושאים. נושא נמדד אחרי שתי שאלות <em>שונות</em> לפחות. ניסיון ראשון שווה הכי הרבה; חזרה על אותה שאלה מזיזה את הציון רק חלקית, ופתרון שנחשף שווה מעט.</p>
           ${PHYS.modules.map((m) => `<div class="mastery-module"><h4>${m.num}. ${m.short}</h4>${skillBars(m.id)}</div>`).join("")}
         </div>
       </div>

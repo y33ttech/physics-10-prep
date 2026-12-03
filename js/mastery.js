@@ -66,12 +66,30 @@ window.PHYS = window.PHYS || {};
     isWatched: (id) => !!data.watched[id],
     setWatched(id, on) { if (on) data.watched[id] = 1; else delete data.watched[id]; save(); },
 
-    /* null until there is enough evidence */
+    /* Evidence is counted per distinct item (a question, a generated variant,
+       a challenge). Re-answering the same item can only move its value
+       halfway: value = (first + latest) / 2, so the first, independent attempt
+       always weighs in. A skill needs 2+ distinct items before it gets a
+       percentage; the last 6 distinct items are averaged. */
     skill(skillId) {
-      const rs = data.records.filter((r) => r.skill === skillId).slice(-WINDOW);
-      if (rs.length < MIN_EVIDENCE) return { value: null, n: rs.length };
-      return { value: rs.reduce((s, r) => s + r.score, 0) / rs.length, n: rs.length };
+      const byItem = new Map();
+      for (const r of data.records) {
+        if (r.skill !== skillId) continue;
+        const e = byItem.get(r.item);
+        if (!e) byItem.set(r.item, { first: r.score, latest: r.score, at: r.at });
+        else { e.latest = r.score; e.at = r.at; }
+      }
+      const items = [...byItem.values()].sort((a, b) => a.at - b.at).slice(-WINDOW);
+      if (items.length < MIN_EVIDENCE) return { value: null, n: items.length };
+      const v = items.reduce((s, e) => s + (e.first + e.latest) / 2, 0) / items.length;
+      return { value: v, n: items.length };
     },
+    /* How much of the course has enough evidence to be measured */
+    coverage() {
+      const assessed = PHYS.skills.filter((s) => PHYS.mastery.skill(s.id).value !== null).length;
+      return { assessed, total: PHYS.skills.length };
+    },
+    /* Proficiency over the skills that HAVE been measured – always shown next to coverage */
     overall() {
       const vals = PHYS.skills.map((s) => PHYS.mastery.skill(s.id).value).filter((v) => v !== null);
       return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;

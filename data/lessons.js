@@ -480,7 +480,7 @@ window.PHYS = window.PHYS || {};
           prompt: R`הנהג בולם בתאוטה של $2\text{ m/s}^2$. איפה הוא ייעצר?`,
           options: [R`לפני המעבר`, R`בדיוק במעבר ($24\text{ m}$)`, R`אחרי המעבר`],
           correctIndex: 2,
-          reveal: R`עם $a=-2$ הוא עוצר רק אחרי $36\text{ m}$ – <strong>$12$ מטר אחרי המעבר</strong>. בואו נראה את זה קורה.`
+          reveal: R`עם $a=-2$ הוא עוצר רק אחרי $36\text{ m}$ – <strong>$12$ מטר אחרי המעבר</strong>.`
         },
         {
           type: "sim", sim: "kin", mode: "ca", autoPlay: true,

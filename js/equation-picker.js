@@ -63,14 +63,16 @@ PHYS.createEquationPicker = function (root) {
       html = `<div class="callout callout-info">סמנו עוד ${3 - n === 1 ? "גודל אחד" : (3 - n) + " גדלים"}. בכל שאלה כזו יש <strong>3 נתונים</strong> ו<strong>גודל אחד שמחפשים</strong>.</div>`;
     } else if (n === 3) {
       html = `<div class="callout callout-warn"><strong>יש רק 3 גדלים מסומנים.</strong> צריך 3 נתונים <em>ועוד</em> המבוקש. אולי יש נתון מוסתר?
-        "ממנוחה" → $v_0=0$ · "עד לעצירה" → $v=0$ · "בולם" → $a$ שלילי.</div>`;
+        "ממנוחה" → $v_0=0$ · "עד לעצירה" → $v=0$ · "בולם" → $a$ שלילי · "במהירות קבועה" → $a=0$.</div>`;
     } else if (n === 5) {
       html = `<div class="callout callout-info">כל חמשת הגדלים מעורבים, אז כל נוסחה עובדת. בחרו נוסחה שיש בה <strong>רק נעלם אחד</strong>, ומצאו בעזרתה את השאר.</div>`;
     } else {
       const skip = missing[0];
       if (skip.k === "v0") {
-        html = `<div class="callout callout-warn"><strong>$v_0$ לא מופיע – אין נוסחה אחת בלעדיו בדף הנוסחאות.</strong>
-          פותרים בשני שלבים: (1) מוצאים את $v_0$ מ-$v=v_0+at$. (2) מציבים אותו ב-$\\Delta x=v_0t+\\tfrac12at^2$.</div>`;
+        html = `<div class="callout callout-ok picker-result">
+          <div>מהירות התחלתית ($v_0$) לא מופיעה → יש נוסחה ישירה (פחות מוכרת, לא תמיד בדף הנוסחאות):</div>
+          <div class="f-tex">$$\\Delta x=v\\,t-\\tfrac12at^2$$</div>
+          <div class="muted">אם היא לא בדף שלכם – שני שלבים: מוצאים $v_0$ מ-$v=v_0+at$, ומציבים ב-$\\Delta x=v_0t+\\tfrac12at^2$. (אותה תוצאה.)</div></div>`;
       } else {
         const eq = EQ[skip.k];
         html = `<div class="callout callout-ok picker-result">

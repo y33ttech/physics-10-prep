@@ -22,6 +22,14 @@ const { modules, questions, difficultyLabel, lessons } = ctx.window.PHYS;
 const letters = ["א", "ב", "ג", "ד", "ה"];
 const total = lessons.length;
 
+function answerText(q) {
+  const num = (n, u) => `${Math.round(n * 100) / 100} ${u || ""}`.trim();
+  if (q.type === "mcq") return letters[q.correctIndex] + ". " + q.options[q.correctIndex];
+  if (q.type === "vector") { const k = q.op === "add" ? 1 : -1; return `R = (${q.A.x + k * q.B.x}, ${q.A.y + k * q.B.y})`; }
+  if (q.type === "multi") return q.parts.map((p, i) => `שלב ${i + 1}: ${num(p.correctAnswer, p.unit)}`).join(" · ");
+  return num(q.correctAnswer, q.unit);
+}
+
 function lessonHtml(l) {
   const stepHtml = (s) => {
     if (s.type === "text") return `${s.title ? `<h5>${s.title}</h5>` : ""}${s.html}`;
@@ -60,7 +68,7 @@ function moduleHtml(m) {
   ${qs.map((q) => `<li><p>[${difficultyLabel[q.difficulty]}${q.trap ? " · מלכודת: " + q.trap : ""}] ${q.prompt}</p>${
     q.type === "mcq" ? `<ol type="a">${q.options.map((o, i) => `<li>${o}${q.optionNotes && q.optionNotes[i] ? ` <em>(למה לא: ${q.optionNotes[i]})</em>` : ""}</li>`).join("")}</ol>` : ""
   }<details><summary>רמז</summary><p>${q.hint}</p></details><details><summary>פתרון מלא</summary><ol>${q.solutionSteps.map((s) => `<li>${s}</li>`).join("")}</ol><p><strong>תשובה:</strong> ${
-    q.type === "mcq" ? letters[q.correctIndex] + ". " + q.options[q.correctIndex] : q.correctAnswer + " " + (q.unit || "")
+    answerText(q)
   }</p></details></li>`).join("\n  ")}
   </ol>
 </section>`;
@@ -84,12 +92,13 @@ const ver = hash.digest("hex").slice(0, 8);
 const norm = (s) => s.replace(/\r\n/g, "\n");
 const before = norm(read("index.html"));
 let after = before.replace(/<!-- STATIC:START -->[\s\S]*?<!-- STATIC:END -->/, staticHtml);
-after = after.replace(/(<span id="progress-text">)[^<]*(<\/span>)/, (_, open, close) => `${open}שיעורים 0 / ${total} · שליטה —${close}`);
+after = after.replace(/(<span id="progress-text">)[^<]*(<\/span>)/, (_, open, close) => `${open}שיעורים 0/${total} · נושאים שנמדדו 0/${ctx.window.PHYS.skills.length}${close}`);
 for (const a of assets) {
   const esc = a.replace(/[.\/]/g, (c) => "\\" + c);
   after = after.replace(new RegExp(`((?:src|href)=")${esc}(?:\\?v=[0-9a-f]+)?(")`, "g"), `$1${a}?v=${ver}$2`);
 }
 for (const a of assets) if (!after.includes(`${a}?v=${ver}`)) { console.error(`✗ index.html does not reference ${a}`); process.exit(1); }
+if (/undefined|NaN|\[object Object\]/.test(staticHtml)) { console.error("✗ static copy contains undefined/NaN/[object Object]"); process.exit(1); }
 
 if (process.argv.includes("--check")) {
   if (after !== before) { console.error("✗ index.html is out of date – run: node tools/build.js"); process.exit(1); }

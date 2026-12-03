@@ -33,6 +33,19 @@ window.PHYS = window.PHYS || {};
         <div class="mcq">${step.options.map((o, i) => `<button type="button" data-opt="${i}"><span class="opt-letter">${letters[i]}.</span><span>${o}</span></button>`).join("")}</div>
         <div class="predict-reveal callout" hidden></div>`;
       const reveal = el.querySelector(".predict-reveal");
+      // When a simulation comes next, the simulation answers the question:
+      // record the guess now, reveal it under the simulation.
+      if (ctx.nextType === "sim") {
+        el.querySelectorAll("[data-opt]").forEach((b) => b.addEventListener("click", () => {
+          el.querySelectorAll("[data-opt]").forEach((x) => { x.disabled = true; x.classList.toggle("sel-pending", x === b); });
+          (el.closest(".lesson-step") || el).dataset.guess = b.dataset.opt;
+          reveal.hidden = false;
+          reveal.className = "predict-reveal callout callout-info";
+          reveal.innerHTML = `<strong>הניחוש נרשם.</strong> עכשיו בדקו בסימולציה אם צדקתם.`;
+          ctx.done();
+        }));
+        return;
+      }
       el.querySelectorAll("[data-opt]").forEach((b) => b.addEventListener("click", () => {
         const i = +b.dataset.opt, right = i === step.correctIndex;
         el.querySelectorAll("[data-opt]").forEach((x) => {
@@ -49,9 +62,38 @@ window.PHYS = window.PHYS || {};
     },
 
     sim(el, step, ctx) {
-      el.innerHTML = `${step.caption ? `<div class="step-text">${step.caption}</div>` : ""}<div class="lesson-sim"></div>`;
+      const pred = ctx.prevStep && ctx.prevStep.type === "predict" ? ctx.prevStep : null;
+      if (!pred) {
+        el.innerHTML = `${step.caption ? `<div class="step-text">${step.caption}</div>` : ""}<div class="lesson-sim"></div>`;
+        ctx.sims.push(mountSim(el.querySelector(".lesson-sim"), step));
+        ctx.done();
+        return;
+      }
+      // Watch first, then check the guess, then read the explanation
+      el.innerHTML = `<div class="step-kicker">👀 צפו ובדקו</div>
+        <div class="lesson-sim"></div>
+        <div class="verify-bar"><button type="button" class="btn btn-primary" data-act="verify">בדקו את הניחוש ✓</button></div>
+        <div class="predict-reveal callout" hidden></div>
+        <div class="step-text sim-caption" hidden>${step.caption || ""}</div>`;
       ctx.sims.push(mountSim(el.querySelector(".lesson-sim"), step));
-      ctx.done();
+      el.querySelector('[data-act="verify"]').addEventListener("click", (e) => {
+        e.currentTarget.parentElement.remove();
+        const predEl = ctx.prevEl;
+        const guess = predEl && predEl.dataset.guess != null ? +predEl.dataset.guess : null;
+        if (predEl) predEl.querySelectorAll("[data-opt]").forEach((x) => {
+          x.disabled = true; x.classList.remove("sel-pending");
+          if (+x.dataset.opt === pred.correctIndex) x.classList.add("sel-correct");
+          else if (+x.dataset.opt === guess) x.classList.add("sel-wrong");
+        });
+        const right = guess === pred.correctIndex;
+        const r = el.querySelector(".predict-reveal");
+        r.hidden = false;
+        r.className = "predict-reveal callout " + (right ? "callout-ok" : "callout-info");
+        r.innerHTML = `<strong>${guess === null ? "התשובה:" : right ? "ניחשתם נכון! 🎯" : "הניחוש לא התאים למה שראיתם – וזה בדיוק המקום ללמוד:"}</strong> ${pred.reveal}`;
+        el.querySelector(".sim-caption").hidden = !step.caption;
+        PHYS.renderMath(el);
+        ctx.done();
+      });
     },
 
     challenge(el, step, ctx) {
@@ -177,6 +219,9 @@ window.PHYS = window.PHYS || {};
       const stepCtx = {
         sims: ctx.sims, cleanups: ctx.cleanups,
         itemId: `${lesson.id}:${i}`,
+        nextType: lesson.steps[i + 1] && lesson.steps[i + 1].type,
+        prevStep: lesson.steps[i - 1],
+        prevEl: stepsEl.querySelector(`[data-step="${i - 1}"]`),
         done() {
           if (opened) return;
           opened = true;

@@ -401,6 +401,9 @@ PHYS.fmtNum = function (n) {
       el.replaceWith(fresh);
       PHYS.renderMath(fresh);
       cleanups.forEach((f) => f());
+      cleanups.length = 0;
+      // whoever holds the old card (practice list, lesson) now cleans up the new one
+      el._destroy = () => fresh._destroy();
     });
 
     el._destroy = () => cleanups.forEach((f) => f());
