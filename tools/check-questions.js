@@ -60,6 +60,10 @@ for (const q of questions) {
   if (q.type === "mcq") {
     if (!Array.isArray(q.options) || q.correctIndex == null || !q.options[q.correctIndex]) fail(q.id, "MCQ correct option missing");
     if (mcqKey[q.id] !== q.correctIndex) fail(q.id, `MCQ key mismatch (have ${q.correctIndex}, expected ${mcqKey[q.id]})`);
+    if (!Array.isArray(q.optionNotes) || q.optionNotes.length !== q.options.length) fail(q.id, "optionNotes must have one entry per option");
+    else q.options.forEach((_, i) => {
+      if (i !== q.correctIndex && !String(q.optionNotes[i] || "").trim()) fail(q.id, `no explanation for wrong option ${i}`);
+    });
   } else if (q.type === "numeric") {
     if (typeof q.tolerance !== "number" || q.tolerance <= 0) fail(q.id, "missing tolerance");
     if (typeof q.unit !== "string") fail(q.id, "missing unit");
@@ -71,8 +75,14 @@ for (const id of Object.keys(expected)) if (!ids.has(id)) fail(id, "expected ent
 
 for (const m of modules) {
   if (m.worked.length < 3) fail(m.id, "fewer than 3 worked examples");
+  if (!m.intuition || !m.intuition.picture || !m.intuition.tryIt) fail(m.id, "missing intuition block");
   const n = questions.filter((q) => q.module === m.id).length;
   console.log(`  ${m.id}: ${n} questions, ${m.videos.length} videos, ${m.worked.length} worked examples`);
 }
+// The static copy in index.html must match the data
+const built = require("child_process").spawnSync(process.execPath, [path.join(__dirname, "build.js"), "--check"], { encoding: "utf8" });
+process.stdout.write(built.stdout || "");
+if (built.status !== 0) { errors++; process.stdout.write(built.stderr || ""); }
+
 console.log(errors ? `\n${errors} problem(s) found` : `\nAll ${questions.length} questions OK`);
 process.exit(errors ? 1 : 0);

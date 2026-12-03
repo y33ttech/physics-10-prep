@@ -100,7 +100,8 @@ PHYS.renderQuiz = function (root, moduleId) {
         } else {
           b.classList.add("sel-wrong");
           b.disabled = true;
-          result(false, attempts >= 1 ? "✗ עדיין לא. אפשר להיעזר ברמז." : "✗ לא נכון – נסו שוב.");
+          const why = q.optionNotes && q.optionNotes[i];
+          result(false, (why ? `✗ <strong>${letters[i]}.</strong> ${why}` : "✗ לא נכון.") + `<div class="feedback-sub">נסו תשובה אחרת${attempts >= 1 ? ", או היעזרו ברמז" : ""}.</div>`);
         }
       }));
     } else {
@@ -122,7 +123,8 @@ PHYS.renderQuiz = function (root, moduleId) {
 
     el.querySelector('[data-act="hint"]').addEventListener("click", () => {
       hintBox.hidden = false;
-      hintBox.innerHTML = "<strong>רמז:</strong> " + q.hint;
+      hintBox.innerHTML = "<strong>רמז:</strong> " + q.hint +
+        `<div class="hint-links">עדיין תקועים? <button type="button" class="link-btn" data-jump="learn">📘 חזרה להסבר</button> · <button type="button" class="link-btn" data-jump="play">🎮 נסו בסימולציה</button></div>`;
       PHYS.renderMath(hintBox);
     });
     solBtn.addEventListener("click", () => {

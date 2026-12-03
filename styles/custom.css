@@ -405,3 +405,51 @@ main section[id] { scroll-margin-top: calc(var(--topbar-h, 108px) + 72px); }
 .nowrap { white-space: nowrap; }
 .kin-graphs, .kin-graphs.three { grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }
 @media (max-width: 640px) { .steps a { padding: 8px 10px; font-size: .9rem; } }
+
+/* Intuition-first block ---------------------------------------------- */
+.intuition {
+  border-color: color-mix(in srgb, var(--mod, var(--accent)) 45%, var(--border));
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--mod, var(--accent)) 12%, transparent), transparent 60%),
+    var(--card);
+}
+.intuition-label { display: inline-block; font-weight: 800; font-size: .85rem; color: var(--mod, var(--accent)); margin-bottom: 8px; letter-spacing: .02em; }
+.intuition-body { font-size: 1.05rem; }
+.intuition-body ul { margin: 8px 0 0; padding-inline-start: 20px; }
+.intuition-body li { margin-bottom: 8px; }
+.intuition-body li::marker { color: var(--mod, var(--accent)); }
+.try-it {
+  margin-top: 14px; padding: 12px 14px; border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--vel) 9%, var(--card-2)); border: 1px dashed color-mix(in srgb, var(--vel) 50%, transparent);
+  display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap;
+}
+.try-it > div { flex: 1 1 280px; }
+
+/* Equation picker ----------------------------------------------------- */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.chip {
+  display: inline-flex; flex-direction: column; align-items: center; gap: 2px; min-width: 92px; padding: 8px 12px;
+  border-radius: 12px; border: 1.5px solid var(--border); background: var(--card-2); cursor: pointer;
+  transition: border-color .2s, background .2s, transform .1s;
+}
+.chip:hover { border-color: var(--acc); }
+.chip:active { transform: scale(.97); }
+.chip[aria-pressed="true"] { border-color: var(--acc); background: color-mix(in srgb, var(--acc) 16%, var(--card-2)); }
+.chip-sym { font-size: 1.15rem; }
+.chip-name { font-size: .75rem; color: var(--text-dim); }
+.picker-out { min-height: 64px; }
+.picker-result .f-tex { font-size: 1.15rem; }
+.picker-examples { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
+.picker-example-text:not(:empty) { margin-top: 10px; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--card-2); border: 1px solid var(--border); }
+.example-note { margin-top: 6px; color: var(--text-dim); font-size: .92rem; }
+
+/* Quiz feedback that teaches ----------------------------------------- */
+.feedback.no { color: var(--text); font-weight: 400; border-inline-start: 3px solid var(--bad); padding: 4px 10px; background: color-mix(in srgb, var(--bad) 7%, transparent); border-radius: 8px; }
+.feedback.no strong:first-child { color: var(--bad); }
+.feedback-sub { margin-top: 4px; font-size: .88rem; color: var(--text-dim); }
+.hint-links { margin-top: 8px; font-size: .9rem; color: var(--text-dim); }
+
+/* Static (no-JS) version: shown to readers that don't run scripts ---- */
+.js .static-fallback { display: none; }
+.static-fallback section { margin-bottom: 40px; }
+.static-fallback details { margin: 8px 0; }

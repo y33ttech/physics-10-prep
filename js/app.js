@@ -239,10 +239,20 @@
       </nav>
 
       <section id="learn">
-        <div class="section-title"><span class="badge-step badge-learn">1</span><div><h2>הסבר קצר</h2><p>מה חייבים לדעת – בלי מילים מיותרות</p></div></div>
+        <div class="section-title"><span class="badge-step badge-learn">1</span><div><h2>הסבר קצר</h2><p>קודם התמונה בראש, אחר כך הכללים</p></div></div>
+        <div class="card intuition" style="--mod:${m.color}">
+          <div class="intuition-label">💡 התמונה בראש</div>
+          <div class="intuition-body">${m.intuition.picture}</div>
+          <div class="try-it">
+            <div><strong>🎮 נסו בעצמכם:</strong> ${m.intuition.tryIt}</div>
+            <button type="button" class="btn btn-sm btn-primary" data-jump="play">לסימולציה ←</button>
+          </div>
+        </div>
+        <h3 style="margin:22px 0 12px">הכללים בקצרה</h3>
         <div class="grid-2">
           ${m.notes.map((n) => `<div class="card note-card"><h3>${n.title}</h3>${n.html}</div>`).join("")}
         </div>
+        ${m.id === "acceleration" ? '<div class="card picker" data-picker style="margin-top:16px"></div>' : ""}
         <div class="grid-2" style="margin-top:16px">
           <div class="card">
             <h3>נוסחאות המודול</h3>
@@ -294,11 +304,8 @@
     PHYS.renderMath(view.querySelector("#watch"));
     PHYS.renderMath(view.querySelector("[data-worked]"));
 
-    // Steps nav scrolls within the page (the hash is used for routing)
-    view.querySelectorAll("[data-jump]").forEach((a) => a.addEventListener("click", (e) => {
-      e.preventDefault();
-      document.getElementById(a.dataset.jump).scrollIntoView({ behavior: "smooth", block: "start" });
-    }));
+    const pickerRoot = view.querySelector("[data-picker]");
+    if (pickerRoot) PHYS.createEquationPicker(pickerRoot);
 
     // Videos: load the iframe only on click
     view.querySelectorAll("[data-yt]").forEach((b) => b.addEventListener("click", () => {
@@ -327,6 +334,17 @@
 
     PHYS.renderQuiz(view.querySelector("[data-quiz]"), m.id);
   }
+
+  // Any [data-jump] (step bar, hints, "try it") scrolls within the page;
+  // the URL hash is reserved for routing between modules.
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest("[data-jump]");
+    if (!a) return;
+    const target = document.getElementById(a.dataset.jump);
+    if (!target) return;
+    e.preventDefault();
+    target.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
 
   /* ---------- router ---------- */
   function route() {
