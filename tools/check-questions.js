@@ -169,6 +169,32 @@ for (const l of lessons) {
     }
   });
 }
+// No Hebrew inside math: walk every evaluated string (incl. variant output) and look inside $…$ pairs
+function scanMath(where, value, seen = new Set()) {
+  if (typeof value === "string") {
+    const re = /\$\$([\s\S]+?)\$\$|\$([^$]+?)\$/g;
+    let m;
+    while ((m = re.exec(value))) {
+      const tex = m[1] || m[2];
+      if (/[֐-׿]/.test(tex)) fail(where, `Hebrew inside math: $${tex.slice(0, 40)}$`);
+    }
+  } else if (value && typeof value === "object" && !seen.has(value)) {
+    seen.add(value);
+    for (const [k, v] of Object.entries(value)) if (k !== "baseQuestion") scanMath(where, v, seen);
+  }
+}
+for (const q of questions) {
+  scanMath(q.id, q);
+  if (q.variant) for (let seed = 1; seed <= 20; seed++) { let s = seed; scanMath(`${q.id}~${seed}`, q.variant(() => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; })); }
+  // A first-step hint must not already state the answer
+  if ((q.type === "numeric" || q.type === "vector") && q.solutionSteps.length >= 3) {
+    const ans = q.type === "numeric" ? String(Math.round(Math.abs(q.correctAnswer) * 100) / 100) : null;
+    if (ans && new RegExp(`=\\s*-?${ans.replace(".", "\\.")}(?![\\d.a-zA-Z])`).test(q.solutionSteps[0])) fail(q.id, "first solution step (shown as the last hint) states the answer");
+  }
+}
+lessons.forEach((l) => scanMath(l.id, l));
+modules.forEach((m) => scanMath(m.id, m));
+
 for (const s of skills) if (!lessons.some((l) => l.skills.includes(s.id))) fail(s.id, "skill has no lesson");
 for (const s of skills) if (questions.filter((q) => q.skill === s.id).length < 2) fail(s.id, "skill has fewer than 2 practice questions");
 

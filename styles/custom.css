@@ -533,7 +533,7 @@ main section[id] { scroll-margin-top: calc(var(--topbar-h, 108px) + 72px); }
 .skill-filter select { font: inherit; color: var(--text); background: var(--card-solid); border: 1px solid var(--border); border-radius: 10px; padding: 6px 10px; }
 .q-figure { margin-bottom: 12px; }
 .fig-wrap { position: relative; }
-.fig-wrap canvas { touch-action: none; }
+.fig-wrap canvas { touch-action: pan-y; }
 .fig-readout { font-size: .85rem; padding: 6px 10px; border-top: 1px solid var(--border); color: var(--text-dim); text-align: center; direction: rtl; }
 .vec-inputs { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 10px; }
 .vec-inputs label { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); }

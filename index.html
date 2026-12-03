@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-  <link rel="stylesheet" href="styles/custom.css?v=cb6a7004">
+  <link rel="stylesheet" href="styles/custom.css?v=33e8f59d">
 
   <!-- Theme before paint (avoids a flash) -->
   <script>
@@ -166,7 +166,7 @@
             <p><strong>כלל זהב:</strong> ממירים הכל ל-$\text{m}$, $\text{s}$, $\text{m/s}$ <em>לפני</em> שמציבים.</p></li><li><p><strong>בדקו את עצמכם:</strong> מכונית נוסעת במהירות $54\text{ km/h}$. מה מהירותה ב-$\text{m/s}$?</p></li><li><p><strong>בדקו את עצמכם:</strong> מכונית נוסעת במהירות קבועה של $36\text{ km/h}$ במשך $2$ דקות. כמה <strong>מטרים</strong> עברה?</p></li><li><h5>העתק מול דרך</h5><p>רץ רץ $200\text{ m}$ מזרחה וחוזר $200\text{ m}$ לנקודת ההתחלה.</p>
             <ul>
               <li><strong>הדרך</strong>: $400\text{ m}$ – כל מה שהרגליים עברו.</li>
-              <li><strong>ההעתק</strong>: $0$ – הוא בדיוק איפה שהתחיל. $\Delta x=x_{\text{סוף}}-x_{\text{התחלה}}$ לא "זוכר" את הדרך.</li>
+              <li><strong>ההעתק</strong>: $0$ – הוא בדיוק איפה שהתחיל. $\Delta x=x_2-x_1$ (מקום סופי פחות מקום התחלתי) לא "זוכר" את הדרך.</li>
             </ul>
             <p>וכך גם: <strong>מהירות ממוצעת</strong> = העתק ÷ זמן, <strong>מהירות סקלרית ממוצעת</strong> = דרך ÷ זמן.</p></li><li><p><strong>בדקו את עצמכם:</strong> רץ רץ $100\text{ m}$ מזרחה ב-$20\text{ s}$, ואז $60\text{ m}$ מערבה ב-$20\text{ s}$. מה <strong>ההעתק</strong> הכולל שלו (מזרח חיובי)?</p></li><li><p><strong>בדקו את עצמכם:</strong> זהו גרף המקום-זמן של רוכב. מה <strong>הדרך</strong> הכוללת שעבר ב-$10$ השניות?</p></li></ol><p><strong>מה למדנו:</strong> $\text{km/h}\to\text{m/s}$: מחלקים ב-$3.6$. <strong>העתק</strong> = סוף פחות התחלה (יכול להיות $0$ או שלילי). <strong>דרך</strong> = כל המטרים שנעברו (תמיד חיובית).</p></article>
   <article><h4>לקרוא גרף מקום-זמן</h4><p><em>מי מהיר, לאן, ומתי עומדים – מתוך קו אחד</em></p><p><strong>הבעיה:</strong> המורה מראה גרף $x(t)$ ושואלת: מי נוסע מהר יותר? לאיזה כיוון? מתי עומדים? <strong>כל זה כתוב בקו</strong> – צריך רק לדעת לקרוא.</p><ol><li><p><strong>נחשו:</strong> בגרף $x(t)$ של גוף יש קו ישר <strong>יורד</strong>. מה זה אומר?</p><ol type="a"><li>הגוף מאט</li><li>הגוף נוסע בכיוון השלילי במהירות קבועה</li><li>הגוף עומד</li></ol><details><summary>התשובה</summary><p>קו <strong>ישר</strong> ⇐ מהירות קבועה (אין האטה). קו <strong>יורד</strong> ⇐ $x$ קטן ⇐ נוסעים בכיוון השלילי.</p></details></li><li><p><strong>בסימולציה:</strong> הקו יורד – והמכונית נוסעת <strong>שמאלה</strong>. בכל שנייה $x$ קטן ב-$4$: השיפוע הוא $-4$, וזו בדיוק המהירות. בגרף $v(t)$ רואים קו אופקי ב-$-4$.</p></li><li><h5>שיפוע = מהירות</h5><p>השיפוע אומר "בכמה $x$ משתנה כשהזמן עולה בשנייה" – וזו ההגדרה של מהירות. מחשבים משתי נקודות על הקו:</p>
@@ -255,7 +255,7 @@
               <tr><td>$-$</td><td>$-$</td><td>מאיץ אחורה</td></tr>
               <tr><td>$-$</td><td>$+$</td><td><strong>מאט</strong> בזמן נסיעה אחורה</td></tr>
             </tbody></table>
-            <p>הסימן של $a$ לבדו לא אומר כלום. <strong>ההשוואה</strong> ל-$v$ היא שקובעת.</p></li><li><p><strong>אתגר בסימולציה:</strong> המכונית נוסעת <strong>שמאלה</strong> ב-$v_0=-8\text{ m/s}$. בחרו תאוצה שגורמת לה <strong>להאט ולעצור בדיוק ב-$t=4\text{ s}$</strong>.</p><details><summary>רמז</summary><p>כדי להאט, $a$ צריך סימן <em>הפוך</em> ל-$v$. וכמה צריך לשנות את המהירות בכל שנייה כדי להגיע מ-$-8$ ל-$0$ ב-$4$ שניות?</p></details></li><li><p><strong>בדקו את עצמכם:</strong> גוף נע עם מהירות <strong>שלילית</strong> ותאוצה <strong>שלילית</strong>. מה קורה לגודל המהירות שלו?</p></li><li><p><strong>בדקו את עצמכם:</strong> מכונית נוסעת ב-$72\text{ km/h}$ בכיוון החיובי ונעצרת בבלימה אחידה תוך $4\text{ s}$. מהי התאוצה שלה (כולל סימן)?</p></li><li><p><strong>נחשו:</strong> גוף יוצא עם $v_0=12\text{ m/s}$ ו-$a=-3\text{ m/s}^2$, <em>בלי</em> בלם שעוצר אותו. מה קורה אחרי $t=4\text{ s}$?</p><ol type="a"><li>נעצר ונשאר במקום</li><li>ממשיך קדימה ומאיץ</li><li>מתחיל לנוע אחורה – ומאיץ</li></ol><details><summary>התשובה</summary><p>ב-$t=4$ המהירות $0$, אבל התאוצה עדיין $-3$. אז $v$ נעשה שלילי: הגוף נוסע אחורה. עכשיו $a$ ו-$v$ באותו סימן ⇐ <strong>מאיץ</strong> אחורה. (כמו כדור שגולגל במעלה רמפה ומתגלגל חזרה.)</p></details></li><li><p><strong>בסימולציה:</strong> עד $t=4$ החצים בכיוונים הפוכים (מאט), ואחרי – באותו כיוון (מאיץ אחורה). בגרף $v(t)$ הקו חוצה את האפס בדיוק ב-$t=4$, ושם $x(t)$ מגיע לשיא.</p></li><li><p><strong>בדקו את עצמכם:</strong> גוף יוצא עם $v_0=12\text{ m/s}$ ותאוצה $a=-3\text{ m/s}^2$. מה <strong>הדרך</strong> שעבר ב-$6$ השניות הראשונות?</p></li></ol><p><strong>מה למדנו:</strong> משווים סימנים: $a$ ו-$v$ <strong>באותו סימן</strong> ⇐ מאיץ. <strong>סימנים הפוכים</strong> ⇐ מאט. אם התאוצה ממשיכה נגד התנועה – הגוף עוצר לרגע ($v=0$) ומתחיל לנוע אחורה, ואז כבר מאיץ.</p></article>
+            <p>הסימן של $a$ לבדו לא אומר כלום. <strong>ההשוואה</strong> ל-$v$ היא שקובעת.</p></li><li><p><strong>אתגר בסימולציה:</strong> המכונית נוסעת <strong>שמאלה</strong> ב-$v_0=-8\text{ m/s}$. בחרו תאוצה שגורמת לה <strong>להאט ולעצור בדיוק ב-$t=4\text{ s}$</strong>.</p><details><summary>רמז</summary><p>כדי להאט, $a$ צריך סימן <em>הפוך</em> ל-$v$. וכמה צריך לשנות את המהירות בכל שנייה כדי להגיע מ-$-8$ ל-$0$ ב-$4$ שניות?</p></details></li><li><p><strong>בדקו את עצמכם:</strong> גוף נע עם מהירות <strong>שלילית</strong> ותאוצה <strong>שלילית</strong>. מה קורה לגודל המהירות שלו?</p></li><li><p><strong>בדקו את עצמכם:</strong> מכונית נוסעת ב-$72\text{ km/h}$ בכיוון החיובי ונעצרת בבלימה אחידה תוך $4\text{ s}$. מהי התאוצה שלה (כולל סימן)?</p></li><li><p><strong>נחשו:</strong> גוף יוצא עם $v_0=12\text{ m/s}$ ו-$a=-3\text{ m/s}^2$, <em>בלי</em> בלם שעוצר אותו. מה קורה אחרי $t=4\text{ s}$?</p><ol type="a"><li>נעצר ונשאר במקום</li><li>ממשיך קדימה ומאיץ</li><li>מתחיל לנוע אחורה – ומאיץ</li></ol><details><summary>התשובה</summary><p>ב-$t=4$ המהירות $0$, אבל התאוצה עדיין $-3$. אז $v$ נעשה שלילי: הגוף נוסע אחורה. עכשיו $a$ ו-$v$ באותו סימן ⇐ <strong>מאיץ</strong> אחורה.</p></details></li><li><p><strong>בסימולציה:</strong> עד $t=4$ החצים בכיוונים הפוכים (מאט), ואחרי – באותו כיוון (מאיץ אחורה). בגרף $v(t)$ הקו חוצה את האפס בדיוק ב-$t=4$, ושם $x(t)$ מגיע לשיא.</p></li><li><p><strong>בדקו את עצמכם:</strong> גוף יוצא עם $v_0=12\text{ m/s}$ ותאוצה $a=-3\text{ m/s}^2$. מה <strong>הדרך</strong> שעבר ב-$6$ השניות הראשונות?</p></li></ol><p><strong>מה למדנו:</strong> משווים סימנים: $a$ ו-$v$ <strong>באותו סימן</strong> ⇐ מאיץ. <strong>סימנים הפוכים</strong> ⇐ מאט. אם התאוצה ממשיכה נגד התנועה – הגוף עוצר לרגע ($v=0$) ומתחיל לנוע אחורה, ואז כבר מאיץ.</p></article>
   <article><h4>לעצור בדיוק בזמן</h4><p><em>כמה חזק לבלום – ולמה מהירות כפולה מסוכנת פי 4</em></p><p><strong>הבעיה:</strong> נהג נוסע ב-$12\text{ m/s}$ ורואה מעבר חציה $24\text{ m}$ לפניו. <strong>כמה חזק הוא צריך לבלום</strong> כדי לעצור בדיוק לפני המעבר?</p><ol><li><p><strong>נחשו:</strong> הנהג בולם בתאוטה של $2\text{ m/s}^2$. איפה הוא ייעצר?</p><ol type="a"><li>לפני המעבר</li><li>בדיוק במעבר ($24\text{ m}$)</li><li>אחרי המעבר</li></ol><details><summary>התשובה</summary><p>עם $a=-2$ הוא עוצר רק אחרי $36\text{ m}$ – <strong>$12$ מטר אחרי המעבר</strong>. בואו נראה את זה קורה.</p></details></li><li><p><strong>בסימולציה:</strong> צפו בגרף $v(t)$: המהירות יורדת ב-$2\text{ m/s}$ בכל שנייה ומגיעה ל-$0$ ב-$t=6\text{ s}$. <strong>השטח של המשולש</strong> ($\frac12\cdot6\cdot12=36$) הוא בדיוק מרחק הבלימה. שימו לב גם שהנקודות על הכביש מתקרבות זו לזו – המכונית מאטה.</p></li><li><h5>איך מחשבים את זה בלי לנחש?</h5><p>בשאלה יש $v_0=12$, $v=0$ (עוצר), ו-$\Delta x=24$. <strong>הזמן לא מופיע</strong> – אז בוחרים את הנוסחה בלי זמן:</p>
             <div class="f-tex">$v^2=v_0^2+2a\Delta x$</div>
             <p>מציבים $v=0$ ומקבלים $0=v_0^2+2a\Delta x$, כלומר:</p>
@@ -353,15 +353,15 @@
 
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-  <script defer src="data/curriculum.js?v=cb6a7004"></script>
-  <script defer src="data/questions.js?v=cb6a7004"></script>
-  <script defer src="data/lessons.js?v=cb6a7004"></script>
-  <script defer src="js/sim-vectors.js?v=cb6a7004"></script>
-  <script defer src="js/sim-kinematics.js?v=cb6a7004"></script>
-  <script defer src="js/mastery.js?v=cb6a7004"></script>
-  <script defer src="js/quiz-engine.js?v=cb6a7004"></script>
-  <script defer src="js/equation-picker.js?v=cb6a7004"></script>
-  <script defer src="js/lesson-engine.js?v=cb6a7004"></script>
-  <script defer src="js/app.js?v=cb6a7004"></script>
+  <script defer src="data/curriculum.js?v=33e8f59d"></script>
+  <script defer src="data/questions.js?v=33e8f59d"></script>
+  <script defer src="data/lessons.js?v=33e8f59d"></script>
+  <script defer src="js/sim-vectors.js?v=33e8f59d"></script>
+  <script defer src="js/sim-kinematics.js?v=33e8f59d"></script>
+  <script defer src="js/mastery.js?v=33e8f59d"></script>
+  <script defer src="js/quiz-engine.js?v=33e8f59d"></script>
+  <script defer src="js/equation-picker.js?v=33e8f59d"></script>
+  <script defer src="js/lesson-engine.js?v=33e8f59d"></script>
+  <script defer src="js/app.js?v=33e8f59d"></script>
 </body>
 </html>

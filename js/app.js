@@ -54,6 +54,7 @@
     try { localStorage.setItem("phys10-theme", next); } catch (e) {}
     applyThemeIcon();
     active.forEach((s) => s.redraw && s.redraw());
+    document.dispatchEvent(new Event("phys-theme")); // graphs and vector pads inside questions
   });
   applyThemeIcon();
 

@@ -127,7 +127,8 @@ PHYS.fmtNum = function (n) {
     let lastW = 0;
     const ro = new ResizeObserver(() => { const w = holder.clientWidth; if (w && w !== lastW) { lastW = w; draw(); } });
     ro.observe(holder);
-    return { redraw: draw, destroy: () => ro.disconnect() };
+    document.addEventListener("phys-theme", draw);
+    return { redraw: draw, destroy: () => { ro.disconnect(); document.removeEventListener("phys-theme", draw); } };
   }
 
   /* ---------- vector construction pad ---------- */
@@ -196,8 +197,9 @@ PHYS.fmtNum = function (n) {
     let lastW = 0;
     const ro = new ResizeObserver(() => { const w = holder.clientWidth; if (w && w !== lastW) { lastW = w; draw(); } });
     ro.observe(holder);
+    document.addEventListener("phys-theme", draw);
     syncInputs();
-    return { value: () => ({ ...R }), destroy: () => ro.disconnect() };
+    return { value: () => ({ ...R }), destroy: () => { ro.disconnect(); document.removeEventListener("phys-theme", draw); } };
   }
 
   function diagnoseVector(R, q) {
@@ -318,7 +320,8 @@ PHYS.fmtNum = function (n) {
               const next = body.querySelector(`[data-part="${current}"]`);
               next.hidden = false; PHYS.renderMath(next); next.querySelector("input").focus();
             } else {
-              show(true, st.wrong ? "✓ פתרתם את כל השלבים!" : "✓ מושלם – בלי טעויות!");
+              const multi = q.type === "multi";
+              show(true, st.wrong ? (multi ? "✓ פתרתם את כל השלבים!" : "✓ נכון!") : multi ? "✓ מושלם – כל השלבים בלי טעויות!" : "✓ נכון מהניסיון הראשון!");
               resolve({ correct: true });
             }
           } else {
@@ -356,7 +359,10 @@ PHYS.fmtNum = function (n) {
       const partHint = el._partHint && el._partHint();
       const list = [...(q.hints || []), q.hint];
       if (partHint) list.push(partHint);
-      if (q.solutionSteps.length > 1) list.push("<strong>הצעד הראשון של הפתרון:</strong> " + q.solutionSteps[0]);
+      // The first solution step is offered only when it can't be the whole answer:
+      // numeric/vector questions with 3+ steps (the checker enforces that it doesn't state the answer).
+      if ((q.type === "numeric" || q.type === "vector") && q.solutionSteps.length >= 3)
+        list.push("<strong>הצעד הראשון של הפתרון:</strong> " + q.solutionSteps[0]);
       return list;
     };
     hintBtn.addEventListener("click", () => {
