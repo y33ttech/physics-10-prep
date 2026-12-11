@@ -13,7 +13,7 @@ const ROOT = path.join(__dirname, "..");
 const ctx = {};
 ctx.window = ctx; // like a browser: window.PHYS is also the global PHYS
 vm.createContext(ctx);
-for (const f of ["data/curriculum.js", "data/questions.js", "data/exam.js", "data/lessons.js", "data/math-elementary.js", "data/math-secondary.js", "data/mistakes.js", "js/exam-core.js"]) {
+for (const f of ["data/curriculum.js", "data/questions.js", "data/exam.js", "data/lessons.js", "data/math-elementary.js", "data/math-secondary.js", "data/math-figures.js", "data/mistakes.js", "js/exam-core.js"]) {
   const src = fs.readFileSync(path.join(ROOT, f), "utf8");
   vm.runInContext(src, ctx, { filename: f });
 }
@@ -310,7 +310,11 @@ for (const c of mistakeCases) {
   if (!Array.isArray(c.whyOptions) || !c.whyOptions[c.whyCorrectIndex]) fail(c.id, "invalid whyCorrectIndex");
   if (!c.correction || !c.explanation || !c.teacherMark) fail(c.id, "missing correction/explanation/teacherMark");
 }
-console.log(`  math 1-10: ${mathGrades.length} grades, ${mathTopicIds.size} topics, ${mathExCount} exercises`);
+const mathFigures = ctx.window.MATH_FIGURES || {};
+for (const fid of Object.keys(mathFigures)) {
+  if (!mathExIds.has(fid)) fail(fid, "MATH_FIGURES key does not match any math exercise id");
+}
+console.log(`  math 1-10: ${mathGrades.length} grades, ${mathTopicIds.size} topics, ${mathExCount} exercises (${Object.keys(mathFigures).length} with SVG figures)`);
 console.log(`  mistakes:  ${mistakeCases.length} cases (${mistakeCases.filter((c) => c.realExam).length} from real exams)`);
 
 // The static copy in index.html must match the data

@@ -187,8 +187,8 @@ window.PHYS = window.PHYS || {};
     const factEl = root.querySelector("[data-fact]");
     const playBtn = root.querySelector("[data-play]");
 
-    function norm(a) {
-      return ((Math.round(a) % 360) + 360) % 360;
+    function normFloat(a) {
+      return ((a % 360) + 360) % 360;
     }
 
     function renderShape() {
@@ -201,11 +201,12 @@ window.PHYS = window.PHYS || {};
     }
 
     function updateAngle(deg) {
-      angle = norm(deg);
-      rotGroup.setAttribute("transform", `rotate(${angle})`);
-      slider.value = String(angle);
-      angleVal.textContent = `${angle}°`;
-      factEl.innerHTML = SHAPES[shapeKey].fact(angle);
+      angle = normFloat(deg);
+      const disp = Math.round(angle) % 360;
+      rotGroup.setAttribute("transform", `rotate(${angle.toFixed(2)})`);
+      slider.value = String(disp);
+      angleVal.textContent = `${disp}°`;
+      factEl.innerHTML = SHAPES[shapeKey].fact(disp);
     }
 
     function stopPlay() {
@@ -218,7 +219,7 @@ window.PHYS = window.PHYS || {};
     function tick(ts) {
       if (!playing) return;
       if (lastTs) {
-        const dt = Math.min(0.05, (ts - lastTs) / 1000);
+        const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
         updateAngle(angle + dt * 55);
       }
       lastTs = ts;
@@ -293,7 +294,7 @@ window.PHYS = window.PHYS || {};
         stopPlay();
         shapeKey = k;
         root.querySelectorAll("[data-shape]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.shape === k)));
-        if (typeof deg === "number") angle = norm(deg);
+        if (typeof deg === "number") angle = normFloat(deg);
         renderShape();
       },
       destroy() { stopPlay(); }

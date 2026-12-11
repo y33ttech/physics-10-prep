@@ -238,6 +238,7 @@ window.PHYS = window.PHYS || {};
   function buildExerciseCard(ex, idx, total) {
     const dm = diffMeta[ex.difficulty] || diffMeta[1];
     const solved = !!store.solved[ex.id];
+    const fig = ex.svg || (window.MATH_FIGURES && window.MATH_FIGURES[ex.id]) || "";
     const card = document.createElement("article");
     card.className = `q-card math-ex ${dm.cls} ${solved ? "is-solved" : ""}`;
     card.innerHTML = `
@@ -246,6 +247,7 @@ window.PHYS = window.PHYS || {};
         <span class="q-status">${solved ? I()("check") + " נפתר" : `תרגיל ${idx + 1} מתוך ${total}`}</span>
       </div>
       <div class="q-prompt">${ex.prompt}</div>
+      ${fig ? `<div class="ex-figure">${fig}</div>` : ""}
       <div class="q-body"></div>
       <div class="feedback" aria-live="polite"></div>
       <div class="q-tools">
