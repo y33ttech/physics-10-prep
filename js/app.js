@@ -575,6 +575,7 @@
     } else window.scrollTo(0, 0);
     lastLesson = lesson || null;
     renderProgress();
+    if (PHYS.updateFeedbackContext) PHYS.updateFeedbackContext();
   }
   window.addEventListener("hashchange", route);
   route();
