@@ -342,5 +342,16 @@ window.MATH_FIGURES = {
     <g font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="var(--ink)" text-anchor="middle">
       <text x="72" y="101">30°</text><text x="106" y="56">16 cm</text><text x="212" y="72" fill="var(--bad)">?</text>
     </g>
+  </svg>`,
+
+  "g10-t4": `<svg class="ex-svg" viewBox="0 0 240 135" role="img" aria-label="משולש כללי (לא ישר זווית) עם צלעות 5 ו-8 וזווית כלואה 60 מעלות">
+    <polygon points="46,110 206,110 96,24" fill="var(--acc)" fill-opacity="0.14" stroke="var(--ink)" stroke-width="2.6" stroke-linejoin="round"/>
+    <path d="M 70 110 A 24 24 0 0 0 61 91" fill="none" stroke="var(--vecA)" stroke-width="2.2"/>
+    <g font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="var(--ink)" text-anchor="middle">
+      <text x="80" y="102" fill="var(--vecA)">60°</text>
+      <text x="56" y="62">a = 5</text>
+      <text x="126" y="126">b = 8</text>
+      <text x="166" y="58" fill="var(--bad)">c = ?</text>
+    </g>
   </svg>`
 };

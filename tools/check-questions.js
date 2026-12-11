@@ -191,6 +191,8 @@ function scanMath(where, value, seen = new Set()) {
     while ((m = re.exec(value))) {
       const tex = m[1] || m[2];
       if (/[֐-׿]/.test(tex)) fail(where, `Hebrew inside math: $${tex.slice(0, 40)}$`);
+      const badCmd = tex.match(/(?<![\\a-zA-Z])(frac|dfrac|sqrt|cdot|times|neq|approx|Rightarrow|Leftarrow|Delta|theta|alpha|beta|gamma|circ|pm|le|ge)\b/);
+      if (badCmd) fail(where, `missing backslash before LaTeX command "${badCmd[0]}" in: $${tex.slice(0, 40)}$`);
     }
   } else if (value && typeof value === "object" && !seen.has(value)) {
     seen.add(value);

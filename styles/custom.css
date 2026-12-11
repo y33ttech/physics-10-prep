@@ -1255,3 +1255,42 @@ body.in-workspace .fb-banner { display: none; }
   .slope-lab-body, .slope-game-grid { grid-template-columns: 1fr; }
   .slope-metrics { grid-template-columns: 1fr; }
 }
+
+
+/* ===================== Interactive Trigonometry & Non-Right Lab ===================== */
+.trig-lab {
+  background: var(--card); border: 1.5px solid var(--ink); border-radius: 18px;
+  padding: 20px 22px; box-shadow: 0 6px 0 var(--marker), var(--shadow); max-width: 960px;
+}
+.trig-lab-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+.trig-lab-head h3 { font-family: var(--display); font-weight: 400; font-size: 1.38rem; margin: 0; }
+.trig-lab-body { display: grid; grid-template-columns: minmax(290px, 390px) minmax(0, 1fr); gap: 22px; align-items: start; }
+
+.trig-svg-wrap {
+  display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px;
+  border-radius: var(--radius); border: 1.5px solid var(--line); background: var(--paper);
+}
+.trig-svg { width: 100%; max-width: 380px; height: auto; display: block; direction: ltr; user-select: none; }
+.trig-svg text { paint-order: stroke; stroke: var(--paper); stroke-width: 4px; stroke-linejoin: round; }
+
+.trig-controls { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.trig-sliders { display: flex; flex-direction: column; gap: 10px; }
+.trig-slider-row { display: flex; flex-direction: column; gap: 4px; font-size: .92rem; }
+.trig-ratios { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.tr-box {
+  display: flex; flex-direction: column; gap: 4px; padding: 10px;
+  border-radius: var(--radius-sm); border: 1.5px solid var(--line); background: var(--paper);
+  text-align: center;
+}
+.tr-box .tr-name { font-size: .8rem; color: var(--text-dim); }
+.tr-box strong { font-family: var(--mono); font-size: .96rem; color: var(--heading); }
+.tr-box.tr-sin { border-top: 3px solid var(--acc); }
+.tr-box.tr-cos { border-top: 3px solid var(--vel); }
+.tr-box.tr-tan { border-top: 3px solid var(--res); }
+.trig-note { margin: 0; font-size: .94rem; }
+
+@media (max-width: 840px) {
+  .trig-lab { padding: 16px; }
+  .trig-lab-body { grid-template-columns: 1fr; }
+  .trig-ratios { grid-template-columns: 1fr; }
+}

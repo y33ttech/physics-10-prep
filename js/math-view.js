@@ -496,6 +496,8 @@ window.PHYS = window.PHYS || {};
         widgetHandle = PHYS.createShapeRotator(wRoot, { initialShape: "circle", initialAngle: 0 });
       } else if (topic.widget === "slope-lab" && PHYS.createSlopeLab) {
         widgetHandle = PHYS.createSlopeLab(wRoot);
+      } else if (topic.widget === "trig-lab" && PHYS.createTrigLab) {
+        widgetHandle = PHYS.createTrigLab(wRoot);
       }
     }
 
