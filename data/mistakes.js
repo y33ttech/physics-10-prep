@@ -304,6 +304,30 @@ window.MISTAKES_DATA = (function () {
       explanation: R`חזקה <strong>לא</strong> מתפלגת על חיבור! בדקו עם $x=1$: $(1+3)^2 - 1^2 = 16 - 1 = 15$, לא $9$! זכרו תמיד את שני המלבנים $ab+ab=2ab$.`
     },
     {
+      id: "m-fake-sq",
+      realExam: false,
+      grade: 9, gradeLabel: "כיתה ט'", stage: "middle",
+      topicId: "g9-factor", topicLabel: "זיהוי כפל מקוצר",
+      difficulty: 2,
+      title: "כפל מקוצר מזויף! ($x^2 - 6x + 9$ מול $x^2 + 8x + 9$)",
+      problem: R`פרקו לגורמים את הביטוי $x^2 + 8x + 9$ (בדקו אם זה כפל מקוצר!).`,
+      lines: [
+        { text: R`אנחנו רואים $x^2$ בהתחלה ו-$9$ בסוף, והשורש של $9$ הוא $\sqrt{9} = 3$.` },
+        { text: R`לכן הביטוי הוא כפל מקוצר מהצורה $(x + 3)^2$.` }
+      ],
+      mistakeLine: 1,
+      teacherMark: R`שכחת לבדוק את האמצע! $\frac{8}{2}=4 \neq \sqrt{9}=3$ – זה לא $(x+3)^2$!`,
+      whyQuestion: R`למה שורה 2 שגויה?`,
+      whyOptions: [
+        R`כי בבדיקת כפל מקוצר צריך ש<strong>גם</strong> שורש האחרון ($\sqrt{9}=3$) <strong>וגם</strong> חצי מהאמצעי ($\frac{8}{2}=4$) יתנו את <em>אותו מספר</em>! $(x+3)^2$ נותן $x^2+6x+9$, לא $8x$!`,
+        R`כי $\sqrt{9} = 4.5$`,
+        R`כי היה צריך לכתוב $(x - 3)^2$`
+      ],
+      whyCorrectIndex: 0,
+      correction: R`$(x + 3)^2 = x^2 + 6x + 9 \neq x^2 + 8x + 9$ (כדי שיהיה כפל מקוצר עם $8x$ היה צריך $+16$ בסוף, כי $4^2=16$!).`,
+      explanation: R`<strong>בדיקת ה-2 שניות לזיהוי כפל מקוצר:</strong> שורש למספר החופשי ($\sqrt{9}=3$) וחילוק ב-$2$ של מקדם $x$ ($\frac{8}{2}=4$). רק כשמקבלים את <em>אותו מספר</em> $b$, זה כפל מקוצר $(x\pm b)^2$!`
+    },
+    {
       id: "m-div-x",
       realExam: false,
       grade: 9, gradeLabel: "כיתה ט'", stage: "middle",

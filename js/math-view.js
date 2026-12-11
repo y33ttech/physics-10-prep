@@ -233,7 +233,7 @@ window.PHYS = window.PHYS || {};
   }
 
   /* ---------------- EXERCISE CARD ---------------- */
-  function buildExerciseCard(ex, idx) {
+  function buildExerciseCard(ex, idx, total) {
     const dm = diffMeta[ex.difficulty] || diffMeta[1];
     const solved = !!store.solved[ex.id];
     const card = document.createElement("article");
@@ -241,7 +241,7 @@ window.PHYS = window.PHYS || {};
     card.innerHTML = `
       <div class="q-head">
         <span class="q-badge ${dm.cls}">${dm.label}</span>
-        <span class="q-status">${solved ? I()("check") + " נפתר" : `תרגיל ${idx + 1} מתוך 3`}</span>
+        <span class="q-status">${solved ? I()("check") + " נפתר" : `תרגיל ${idx + 1} מתוך ${total}`}</span>
       </div>
       <div class="q-prompt">${ex.prompt}</div>
       <div class="q-body"></div>
@@ -475,7 +475,7 @@ window.PHYS = window.PHYS || {};
 
     // Render progressive exercises
     const exHolder = root.querySelector("[data-math-exercises]");
-    topic.exercises.forEach((ex, i) => exHolder.appendChild(buildExerciseCard(ex, i)));
+    topic.exercises.forEach((ex, i) => exHolder.appendChild(buildExerciseCard(ex, i, topic.exercises.length)));
 
     PHYS.renderMath(root);
   }
