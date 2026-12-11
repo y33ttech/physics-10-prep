@@ -371,56 +371,139 @@ window.PHYS = window.PHYS || {};
       </nav>
 
       <header class="topic-hero" style="--mod:${grade.color}">
-        <div class="eyebrow">${grade.he} · ${grade.stageLabel}</div>
+        <div class="eyebrow">${grade.he} · ${grade.stageLabel} · ${PHYS.getStyle && PHYS.getStyle() === "vstyle" ? "V-Style (מסלול מובנה)" : "T-Style (ניחוש וסקרנות)"}</div>
         <h1>${topic.title}</h1>
         <p>${topic.tagline}</p>
+        ${PHYS.styleSwitchHtml ? PHYS.styleSwitchHtml(true) : ""}
       </header>
 
-      <!-- 1. CURIOSITY SPARK (BEFORE ANY DEFINITION!) -->
-      <section class="spark-card" id="topic-spark">
-        <div class="spark-kicker">${I()("spark")} רגע לפני שמתחילים – ניצוץ של סקרנות (בלי הגדרות!)</div>
-        <div class="spark-prompt">${topic.spark.prompt}</div>
-        <div class="mcq spark-opts">
-          ${topic.spark.options.map((o, k) => `<button type="button" data-spark="${k}"><span class="opt-letter">${letters[k]}.</span><span>${o}</span></button>`).join("")}
-        </div>
-        <div class="spark-reveal callout" hidden></div>
-      </section>
+      ${PHYS.getStyle && PHYS.getStyle() === "vstyle" ? `
+        <!-- ==================== V-STYLE (4 STRUCTURED STEPS) ==================== -->
+        <nav class="steps" aria-label="שלבי הלמידה (V-Style)">
+          <a href="#" data-jump="v-intro">${I()("bulb")} <b>1. הקדמה</b></a>
+          <a href="#" data-jump="v-rules">${I()("doc")} <b>2. כללים ונוסחאות</b></a>
+          <a href="#" data-jump="v-example">${I()("book")} <b>3. דוגמה פתורה</b></a>
+          <a href="#" data-jump="topic-practice">${I()("pencil")} <b>4. תרגול</b></a>
+        </nav>
 
-      <!-- 2. WHY WE NEED THIS -->
-      <section class="topic-section">
-        <div class="intuition" style="--mod:${grade.color}">
-          <div class="intuition-label">${I()("bulb")} למה בכלל צריך את זה?</div>
-          <div class="intuition-body"><p>${topic.whyNeed}</p></div>
-        </div>
-      </section>
-
-      <!-- 3. INTERACTIVE LAB WIDGET (when topic has one) -->
-      ${topic.widget ? `<section class="topic-section" id="topic-widget"><div data-math-widget></div></section>` : ""}
-
-      <!-- 4. WHY IT WORKS + STEP-BY-STEP BREAKDOWN -->
-      <section class="topic-section">
-        <div class="section-head"><h2>${I()("book")} למה זה עובד ככה?</h2></div>
-        <div class="why-grid">
-          ${topic.whyWorks.map((w) => `<article class="note-card"><h3>${w.title}</h3>${w.html}</article>`).join("")}
-        </div>
-        ${topic.breakdown ? `
-          <div class="breakdown-box">
-            <div class="breakdown-title">${I()("route")} ${topic.breakdown.title}</div>
-            <ol class="breakdown-steps">
-              ${topic.breakdown.steps.map((s) => `<li>${s}</li>`).join("")}
-            </ol>
+        <!-- 1. INTRO (WHAT WE ARE TALKING ABOUT) -->
+        <section class="topic-section" id="v-intro">
+          <div class="section-head"><span class="v-step-pill">שלב 1 מתוך 4</span><h2>הקדמה לנושא – על מה מדברים?</h2></div>
+          <div class="intuition" style="--mod:${grade.color}">
+            <div class="intuition-label">${I()("bulb")} הקדמה לנושא</div>
+            <div class="intuition-body">
+              <p><strong>${topic.tagline}</strong></p>
+              <p>${topic.whyNeed}</p>
+            </div>
           </div>
-        ` : ""}
-        ${topic.gameLink ? `
-          <a class="exam-promo" href="${topic.gameLink.href}" style="margin-top:16px">
-            <span class="exam-promo-icon">${I()("target")}</span>
-            <span><strong>${topic.gameLink.title}</strong><span>${topic.gameLink.desc}</span></span>
-            ${I()("arrow-left")}
-          </a>
-        ` : ""}
-      </section>
+        </section>
 
-      <!-- 4. CONNECTORS TO PREVIOUS MATERIAL -->
+        <!-- 2. RULES, STEPS & FORMULAS (+ INTERACTIVE LAB IF PRESENT) -->
+        <section class="topic-section" id="v-rules">
+          <div class="section-head"><span class="v-step-pill">שלב 2 מתוך 4</span><h2>שלבים, כללים ונוסחאות</h2></div>
+          <div class="why-grid">
+            ${topic.whyWorks.map((w) => `<article class="note-card"><h3>${w.title}</h3>${w.html}</article>`).join("")}
+          </div>
+          ${topic.breakdown ? `
+            <div class="breakdown-box">
+              <div class="breakdown-title">${I()("route")} ${topic.breakdown.title}</div>
+              <ol class="breakdown-steps">
+                ${topic.breakdown.steps.map((s) => `<li>${s}</li>`).join("")}
+              </ol>
+            </div>
+          ` : ""}
+          ${topic.widget ? `<div id="topic-widget" style="margin-top:18px"><div data-math-widget></div></div>` : ""}
+        </section>
+
+        <!-- 3. DETAILED WORKED EXAMPLE -->
+        <section class="topic-section" id="v-example">
+          <div class="section-head"><span class="v-step-pill">שלב 3 מתוך 4</span><h2>שאלה לדוגמה – פתרון מפורט שלב-אחר-שלב</h2></div>
+          <article class="v-example-card">
+            <div class="v-ex-q"><strong>שאלה לדוגמה:</strong> ${topic.spark.prompt}</div>
+            <div class="v-ex-steps">
+              <div class="v-ex-sub">שלבי הפתרון:</div>
+              <ol>
+                <li>מזהים מה נתון בשאלה ובוחרים את הכלל המתאים משלב 2.</li>
+                <li>${topic.spark.reveal}</li>
+              </ol>
+            </div>
+            <div class="final-answer">${I()("check")} <strong>תשובה:</strong> ${topic.spark.options[topic.spark.correctIndex]}</div>
+          </article>
+          ${topic.gameLink ? `
+            <a class="exam-promo" href="${topic.gameLink.href}" style="margin-top:16px">
+              <span class="exam-promo-icon">${I()("target")}</span>
+              <span><strong>${topic.gameLink.title}</strong><span>${topic.gameLink.desc}</span></span>
+              ${I()("arrow-left")}
+            </a>
+          ` : ""}
+        </section>
+
+        <!-- 4. PRACTICE SIMILAR QUESTIONS -->
+        <section class="topic-section" id="topic-practice">
+          <div class="section-head">
+            <span class="v-step-pill">שלב 4 מתוך 4</span>
+            <h2>${I()("pencil")} תרגול שאלות דומות</h2>
+            <p>פתרו לבד לפי השלבים שראיתם בדוגמה – לכל טעות נפוצה יש הסבר ורמז ממוקד!</p>
+          </div>
+          <div class="stack" data-math-exercises></div>
+        </section>
+      ` : `
+        <!-- ==================== T-STYLE (CURIOSITY & DISCOVERY) ==================== -->
+        <!-- 1. CURIOSITY SPARK (BEFORE ANY DEFINITION!) -->
+        <section class="spark-card" id="topic-spark">
+          <div class="spark-kicker">${I()("spark")} רגע לפני שמתחילים – ניצוץ של סקרנות (בלי הגדרות!)</div>
+          <div class="spark-prompt">${topic.spark.prompt}</div>
+          <div class="mcq spark-opts">
+            ${topic.spark.options.map((o, k) => `<button type="button" data-spark="${k}"><span class="opt-letter">${letters[k]}.</span><span>${o}</span></button>`).join("")}
+          </div>
+          <div class="spark-reveal callout" hidden></div>
+        </section>
+
+        <!-- 2. WHY WE NEED THIS -->
+        <section class="topic-section">
+          <div class="intuition" style="--mod:${grade.color}">
+            <div class="intuition-label">${I()("bulb")} למה בכלל צריך את זה?</div>
+            <div class="intuition-body"><p>${topic.whyNeed}</p></div>
+          </div>
+        </section>
+
+        <!-- 3. INTERACTIVE LAB WIDGET (when topic has one) -->
+        ${topic.widget ? `<section class="topic-section" id="topic-widget"><div data-math-widget></div></section>` : ""}
+
+        <!-- 4. WHY IT WORKS + STEP-BY-STEP BREAKDOWN -->
+        <section class="topic-section">
+          <div class="section-head"><h2>${I()("book")} למה זה עובד ככה?</h2></div>
+          <div class="why-grid">
+            ${topic.whyWorks.map((w) => `<article class="note-card"><h3>${w.title}</h3>${w.html}</article>`).join("")}
+          </div>
+          ${topic.breakdown ? `
+            <div class="breakdown-box">
+              <div class="breakdown-title">${I()("route")} ${topic.breakdown.title}</div>
+              <ol class="breakdown-steps">
+                ${topic.breakdown.steps.map((s) => `<li>${s}</li>`).join("")}
+              </ol>
+            </div>
+          ` : ""}
+          ${topic.gameLink ? `
+            <a class="exam-promo" href="${topic.gameLink.href}" style="margin-top:16px">
+              <span class="exam-promo-icon">${I()("target")}</span>
+              <span><strong>${topic.gameLink.title}</strong><span>${topic.gameLink.desc}</span></span>
+              ${I()("arrow-left")}
+            </a>
+          ` : ""}
+        </section>
+
+        <!-- 5. PROGRESSIVE EXERCISES -->
+        <section class="topic-section" id="topic-practice">
+          <div class="section-head">
+            <h2>${I()("pencil")} תרגול ברמת קושי עולה</h2>
+            <p>מתחילים מחימום קצר, עוברים ליישום, ומסיימים באתגר. לכל טעות נפוצה יש הסבר ממוקד!</p>
+          </div>
+          <div class="stack" data-math-exercises></div>
+        </section>
+      `}
+
+      <!-- CONNECTORS TO PREVIOUS MATERIAL -->
       ${topic.connectors && topic.connectors.length ? `
         <section class="topic-section">
           <div class="section-head">
@@ -438,15 +521,6 @@ window.PHYS = window.PHYS || {};
           </div>
         </section>
       ` : ""}
-
-      <!-- 5. PROGRESSIVE EXERCISES -->
-      <section class="topic-section" id="topic-practice">
-        <div class="section-head">
-          <h2>${I()("pencil")} תרגול ברמת קושי עולה</h2>
-          <p>מתחילים מחימום קצר, עוברים ליישום, ומסיימים באתגר. לכל טעות נפוצה יש הסבר ממוקד!</p>
-        </div>
-        <div class="stack" data-math-exercises></div>
-      </section>
 
       <!-- 6. RELATED SPOT THE MISTAKE CASES -->
       ${mistakes.length ? `
@@ -476,9 +550,9 @@ window.PHYS = window.PHYS || {};
       </div>
     `;
 
-    // Wire curiosity spark
+    // Wire curiosity spark (only present in T-Style)
     const sparkRev = root.querySelector(".spark-reveal");
-    root.querySelectorAll("[data-spark]").forEach((btn) => {
+    if (sparkRev) root.querySelectorAll("[data-spark]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const k = +btn.dataset.spark;
         const ok = k === topic.spark.correctIndex;

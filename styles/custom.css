@@ -1411,3 +1411,106 @@ body.input-focused .feedback-fab-wrap {
   .calc-game-stage { padding: 14px 12px; }
   .calc-display { padding: 8px 10px; margin: 6px 0 10px; font-size: 1.1rem; }
 }
+
+
+/* ===================== T-Style / V-Style Learning Mode Switcher & Layout ===================== */
+.steps { background: var(--card); }
+@media (max-width: 1380px) { .progress-wrap { display: none; } }
+
+.style-toggle {
+  display: inline-flex; align-items: center; padding: 2px; border-radius: 99px;
+  border: 1.5px solid var(--ink); background: var(--paper); gap: 2px; flex-shrink: 0;
+}
+.style-toggle button {
+  border: 0; background: transparent; color: var(--text-dim); cursor: pointer;
+  padding: 4px 9px; border-radius: 99px; font-family: var(--mono); font-size: .78rem; font-weight: 700;
+  white-space: nowrap; transition: background .12s, color .12s;
+}
+.style-toggle button[aria-pressed="true"] {
+  background: var(--ink); color: var(--accent-ink);
+}
+html[data-style="vstyle"] .style-toggle button[data-set-style="vstyle"] {
+  background: var(--vecA); color: #fff;
+}
+
+/* Home screen learning-style chooser */
+.style-chooser {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px; margin: 0 0 22px; max-width: 960px;
+}
+.style-card {
+  display: flex; flex-direction: column; gap: 6px; padding: 16px 18px;
+  border-radius: 16px; border: 1.5px solid var(--line); background: var(--card);
+  text-align: start; cursor: pointer; color: inherit; font: inherit;
+  transition: transform .12s, border-color .15s, box-shadow .15s;
+}
+.style-card:hover { border-color: var(--ink); transform: translateY(-1px); }
+.style-card.is-active {
+  border: 2px solid var(--ink);
+  box-shadow: 0 5px 0 var(--marker), var(--shadow);
+  background: color-mix(in srgb, var(--marker) 14%, var(--card));
+}
+.style-card[data-set-style="vstyle"].is-active {
+  box-shadow: 0 5px 0 var(--vecA), var(--shadow);
+  background: color-mix(in srgb, var(--vecA) 9%, var(--card));
+}
+.sc-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.sc-badge {
+  display: inline-block; padding: 3px 10px; border-radius: 99px;
+  background: var(--ink); color: var(--accent-ink); font-family: var(--mono); font-size: .82rem; font-weight: 700;
+}
+.sc-badge-v { background: var(--vecA); color: #fff; }
+.sc-pill { font-size: .8rem; font-weight: 700; color: var(--text-dim); }
+.style-card.is-active .sc-pill { color: var(--heading); }
+.style-card strong { font-size: 1.05rem; color: var(--heading); }
+.style-card p { margin: 0; font-size: .9rem; color: var(--text-dim); line-height: 1.45; }
+
+/* Inline switcher inside topics & modules */
+.inline-style-bar {
+  display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  margin-top: 12px; padding: 6px 8px; border-radius: 12px;
+  border: 1.5px solid var(--line); background: var(--paper);
+}
+.isb-label { font-size: .82rem; font-weight: 600; color: var(--text-dim); padding-inline: 4px; }
+.isb-btn {
+  display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px;
+  border-radius: 8px; border: 1.5px solid transparent; background: transparent;
+  color: var(--text-dim); cursor: pointer; font: inherit; font-size: .86rem;
+  transition: background .12s, border-color .12s, color .12s;
+}
+.isb-btn strong { font-family: var(--mono); font-size: .85rem; }
+.isb-btn small { font-size: .78rem; opacity: .85; }
+.isb-btn:hover { background: var(--card); color: var(--heading); }
+.isb-btn.is-active {
+  background: var(--card); border-color: var(--ink); color: var(--heading);
+  box-shadow: 0 2px 0 var(--marker);
+}
+.isb-btn[data-set-style="vstyle"].is-active {
+  border-color: var(--vecA); box-shadow: 0 2px 0 var(--vecA);
+}
+
+/* V-Style 4-step pills, worked example card & Physics V-Style module grid */
+.v-step-pill {
+  display: inline-block; padding: 3px 10px; border-radius: 99px; margin-bottom: 6px;
+  background: color-mix(in srgb, var(--vecA) 15%, var(--card));
+  border: 1.5px solid var(--vecA); color: var(--vecA);
+  font-size: .78rem; font-weight: 700;
+}
+.v-example-card {
+  background: var(--card); border: 1.5px solid var(--vecA); border-radius: 16px;
+  padding: 20px 22px; box-shadow: 0 5px 0 color-mix(in srgb, var(--vecA) 25%, transparent), var(--shadow);
+  display: flex; flex-direction: column; gap: 14px;
+}
+.v-ex-q { font-size: 1.04rem; line-height: 1.6; padding-bottom: 12px; border-bottom: 1.5px dashed var(--line); }
+.v-ex-sub { font-weight: 700; font-size: .92rem; color: var(--heading); margin-bottom: 6px; }
+.v-ex-steps ol { margin: 0; padding-inline-start: 20px; display: flex; flex-direction: column; gap: 6px; }
+.v-mod-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+
+@media (max-width: 820px) {
+  .style-chooser { grid-template-columns: 1fr; }
+  .v-mod-grid { grid-template-columns: 1fr; }
+  .isb-btn small { display: none; }
+}
+@media (max-width: 600px) {
+  .style-toggle button { padding: 3px 7px; font-size: .72rem; }
+}

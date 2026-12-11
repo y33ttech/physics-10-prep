@@ -25,6 +25,51 @@
     } catch (e) { console.warn(e); }
   };
 
+  /* ---------- learning style (tstyle | vstyle) ---------- */
+  const STYLE_KEY = "bagruyot-style-v1";
+  let learningStyle = "tstyle";
+  try {
+    const savedStyle = localStorage.getItem(STYLE_KEY);
+    if (savedStyle === "tstyle" || savedStyle === "vstyle") learningStyle = savedStyle;
+  } catch (e) {}
+  document.documentElement.setAttribute("data-style", learningStyle);
+
+  function syncStyleUI() {
+    document.documentElement.setAttribute("data-style", learningStyle);
+    document.querySelectorAll("[data-set-style]").forEach((btn) => {
+      const on = btn.dataset.setStyle === learningStyle;
+      btn.setAttribute("aria-pressed", String(on));
+      btn.classList.toggle("is-active", on);
+    });
+  }
+  PHYS.getStyle = () => learningStyle;
+  PHYS.setStyle = function (next) {
+    if (next !== "tstyle" && next !== "vstyle") return;
+    if (next === learningStyle) return;
+    learningStyle = next;
+    try { localStorage.setItem(STYLE_KEY, learningStyle); } catch (e) {}
+    syncStyleUI();
+    route();
+  };
+  PHYS.styleSwitchHtml = function (compact) {
+    const isT = learningStyle === "tstyle";
+    return `<div class="inline-style-bar ${compact ? "is-compact" : ""}" role="group" aria-label="שיטת למידה">
+      <span class="isb-label">שיטת למידה:</span>
+      <button type="button" class="isb-btn ${isT ? "is-active" : ""}" data-set-style="tstyle" aria-pressed="${isT}">
+        <strong>T-Style</strong> <small>ניחוש וסקרנות</small>
+      </button>
+      <button type="button" class="isb-btn ${!isT ? "is-active" : ""}" data-set-style="vstyle" aria-pressed="${!isT}">
+        <strong>V-Style</strong> <small>הקדמה ← נוסחאות ← דוגמאות ← תרגול</small>
+      </button>
+    </div>`;
+  };
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-set-style]");
+    if (!btn) return;
+    e.preventDefault();
+    PHYS.setStyle(btn.dataset.setStyle);
+  });
+
   /* ---------- context (home | math | physics) ---------- */
   let currentRealm = "home";
   const mainTabs = document.getElementById("main-tabs");
@@ -41,7 +86,7 @@
         <a href="#velocity" data-route="velocity"><span class="tab-num">2</span> מהירות</a>
         <a href="#acceleration" data-route="acceleration"><span class="tab-num">3</span> תאוצה</a>
         <a href="#exam" data-route="exam" class="tab-exam">מבחן</a>
-        <a href="#math" data-route="math" class="tab-switch">מעבר למתמטיקה</a>`;
+        <a href="#math" data-route="math" class="tab-switch">למתמטיקה</a>`;
     } else if (realm === "math") {
       mainTabs.innerHTML = `
         <a href="#home" data-route="home" class="tab-back">${I("arrow-right")} בית</a>
@@ -289,9 +334,28 @@
 
     view.innerHTML = `
       <section class="landing-hero">
-        <div class="eyebrow">בגרויות אונליין · למידה אינטואיטיבית</div>
+        <div class="eyebrow">בגרויות אונליין · למידה מותאמת אישית</div>
         <h1>לא לשנן נוסחאות.<br><span class="marker">להבין למה</span> הן קורות.</h1>
-        <p>במה בא לך להתמקד עכשיו? בחרו מקצוע כדי להיכנס לסביבת הלימוד הנקייה שלו:</p>
+        <p>בחרו את <strong>שיטת הלמידה</strong> שנוחה לכם (אפשר להחליף בכל רגע!) ואת המקצוע:</p>
+      </section>
+
+      <section class="style-chooser" aria-label="בחירת שיטת למידה">
+        <button type="button" class="style-card ${learningStyle === "tstyle" ? "is-active" : ""}" data-set-style="tstyle" aria-pressed="${learningStyle === "tstyle"}">
+          <div class="sc-head">
+            <span class="sc-badge">T-Style</span>
+            <span class="sc-pill">${learningStyle === "tstyle" ? "✓ פעיל כעת" : "בחירה"}</span>
+          </div>
+          <strong>גילוי, ניחוש ואינטואיציה</strong>
+          <p>מתחילים משאלת סקרנות קצרה (ניחוש), רואים בסימולציה למה זה קורה, מקשרים לחומר קודם ואז מתרגלים.</p>
+        </button>
+        <button type="button" class="style-card ${learningStyle === "vstyle" ? "is-active" : ""}" data-set-style="vstyle" aria-pressed="${learningStyle === "vstyle"}">
+          <div class="sc-head">
+            <span class="sc-badge sc-badge-v">V-Style</span>
+            <span class="sc-pill">${learningStyle === "vstyle" ? "✓ פעיל כעת" : "בחירה"}</span>
+          </div>
+          <strong>מובנה וישיר · 4 שלבים</strong>
+          <p>1. הקדמה לנושא ← 2. שלבים, כללים ונוסחאות ← 3. שאלות לדוגמה עם פתרון מפורט ← 4. תרגול שאלות דומות.</p>
+        </button>
       </section>
 
       <section class="subject-chooser" aria-label="בחירת מקצוע">
@@ -347,12 +411,16 @@
   function renderPhysicsHome() {
     const migrated = PHYS.mastery.lessonsDone() === 0 && PHYS.questions.some((q) => PHYS.mastery.isSolved(q.id));
     const cov = PHYS.mastery.coverage();
+    const isV = learningStyle === "vstyle";
     view.innerHTML = `
       <section class="home-hero">
         <div class="hero-copy">
-          <div class="eyebrow">מעבדת פיזיקה · כיתה י'</div>
-          <h1>לא לשנן נוסחאות.<br><span class="marker">לראות</span> אותן קורות.</h1>
-          <p>${PHYS.lessons.length} שיעורים קצרים על וקטורים ותנועה. בכל שיעור מתחילים בניחוש קצר, רואים את התופעה בסימולציה, מבינים למה – ורק אז פותרים לבד.</p>
+          <div class="eyebrow">מעבדת פיזיקה · כיתה י' · ${isV ? "V-Style (מסלול מובנה)" : "T-Style (ניחוש וסימולציה)"}</div>
+          <h1>${isV ? 'הקדמה, נוסחאות,<br><span class="marker">דוגמאות</span> ותרגול.' : 'לא לשנן נוסחאות.<br><span class="marker">לראות</span> אותן קורות.'}</h1>
+          <p>${isV
+            ? "בחרו פרק כדי ללמוד בצורה מסודרת ב-4 שלבים: הקדמה לנושא, כללים ונוסחאות, שאלות לדוגמה עם פתרון מפורט, ותרגול שאלות דומות."
+            : `${PHYS.lessons.length} שיעורים קצרים על וקטורים ותנועה. בכל שיעור מתחילים בניחוש קצר, רואים את התופעה בסימולציה, מבינים למה – ורק אז פותרים לבד.`}</p>
+          ${PHYS.styleSwitchHtml(true)}
         </div>
         <svg class="hero-figure" viewBox="0 0 260 200" aria-hidden="true">
           <defs><marker id="hh" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
@@ -363,20 +431,41 @@
         </svg>
       </section>
 
-      <div class="home-top">
-        ${nextStepCard()}
-        <section class="panel mastery-panel">
-          <div class="panel-head"><h3>${I("chart")} מה אתם כבר יודעים</h3><span class="muted">נמדדו ${cov.assessed} מתוך ${cov.total}</span></div>
-          <p class="muted small">נושא נמדד אחרי שתי שאלות שונות לפחות. ניסיון ראשון שווה הכי הרבה; חזרה על אותה שאלה מזיזה את הציון רק חלקית. לחצו על נושא לתרגול ממוקד.</p>
-          ${PHYS.modules.map((m) => `<div class="mastery-module"><h4>${m.num}. ${m.short}</h4>${skillBars(m.id)}</div>`).join("")}
+      ${isV ? `
+        <section class="home-section">
+          <div class="section-head"><h2>${I("book")} בחרו פרק (מסלול V-Style)</h2><p>בכל פרק: 1. הקדמה ← 2. כללים ונוסחאות ← 3. דוגמאות פתורות מפורטות ← 4. תרגול שאלות דומות.</p></div>
+          <div class="v-mod-grid">
+            ${PHYS.modules.map((m) => `
+              <a class="arcade-card" href="#${m.id}" style="--mod:${m.color}">
+                <div class="arcade-top">
+                  <span class="grade-badge">${m.num}</span>
+                  <span class="tag">${m.worked.length} דוגמאות · ${PHYS.questions.filter((q) => q.module === m.id).length} שאלות</span>
+                </div>
+                <h3>${m.title}</h3>
+                <p>${m.intro}</p>
+                <div class="arcade-foot">
+                  <span class="muted small">הקדמה ← נוסחאות ← דוגמאות ← תרגול</span>
+                  <span class="arcade-go">לפתיחת הפרק ${I("arrow-left")}</span>
+                </div>
+              </a>`).join("")}
+          </div>
         </section>
-      </div>
-      ${migrated ? `<div class="callout callout-info" style="margin-top:16px">האתר התעדכן! השאלות שפתרתם בעבר עדיין מסומנות, ומעכשיו נמדדת גם <strong>שליטה</strong> בכל נושא.</div>` : ""}
+      ` : `
+        <div class="home-top">
+          ${nextStepCard()}
+          <section class="panel mastery-panel">
+            <div class="panel-head"><h3>${I("chart")} מה אתם כבר יודעים</h3><span class="muted">נמדדו ${cov.assessed} מתוך ${cov.total}</span></div>
+            <p class="muted small">נושא נמדד אחרי שתי שאלות שונות לפחות. ניסיון ראשון שווה הכי הרבה; חזרה על אותה שאלה מזיזה את הציון רק חלקית. לחצו על נושא לתרגול ממוקד.</p>
+            ${PHYS.modules.map((m) => `<div class="mastery-module"><h4>${m.num}. ${m.short}</h4>${skillBars(m.id)}</div>`).join("")}
+          </section>
+        </div>
+        ${migrated ? `<div class="callout callout-info" style="margin-top:16px">האתר התעדכן! השאלות שפתרתם בעבר עדיין מסומנות, ומעכשיו נמדדת גם <strong>שליטה</strong> בכל נושא.</div>` : ""}
 
-      <section class="home-section">
-        <div class="section-head"><h2>${I("route")} מסלול פיזיקה י'</h2><p>שלושה פרקים, כל אחד בונה על הקודם.</p></div>
-        ${journeyMap()}
-      </section>
+        <section class="home-section">
+          <div class="section-head"><h2>${I("route")} מסלול פיזיקה י'</h2><p>שלושה פרקים, כל אחד בונה על הקודם.</p></div>
+          ${journeyMap()}
+        </section>
+      `}
 
       <section class="home-section">
         <a class="exam-promo" href="#exam">
@@ -424,85 +513,160 @@
   function renderModule(m) {
     const idx = PHYS.modules.indexOf(m);
     const next = PHYS.modules[idx + 1];
-    view.innerHTML = `
-      <header class="module-hero" style="--mod:${m.color}">
-        <div class="module-num">${m.num}</div>
-        <div class="module-copy">
-          <div class="eyebrow">פרק ${m.num} מתוך ${PHYS.modules.length}</div>
-          <h1>${m.title}</h1>
-          <p>${m.intro}</p>
+    const isV = learningStyle === "vstyle";
+
+    const workedMarkup = m.worked.map((w, i) => {
+      const wFig = window.PHYS_FIGURES && window.PHYS_FIGURES.worked && window.PHYS_FIGURES.worked[`${m.id}-${i}`];
+      return `
+      <details class="worked" ${isV ? "open" : ""}>
+        <summary>דוגמה ${i + 1}: ${w.title}</summary>
+        <div class="worked-body">
+          <p>${w.q}</p>
+          ${wFig ? `<div class="ex-figure">${wFig}</div>` : ""}
+          <ol>${w.steps.map((s) => `<li>${s}</li>`).join("")}</ol>
+          <div class="final-answer">${I("check")} ${w.answer}</div>
         </div>
-        <div class="module-mastery">${skillBars(m.id)}</div>
-      </header>
+      </details>`;
+    }).join("");
 
-      <nav class="steps" aria-label="חלקי הפרק">
-        <a href="#" data-jump="lessons">${I("route")} <b>שיעורים</b></a>
-        <a href="#" data-jump="practice">${I("pencil")} <b>תרגול</b></a>
-        <a href="#" data-jump="summary">${I("doc")} <b>סיכום</b></a>
-        <a href="#" data-jump="lab">${I("flask")} <b>מעבדה</b></a>
-        <a href="#" data-jump="watch">${I("film")} <b>סרטונים</b></a>
-      </nav>
+    if (isV) {
+      view.innerHTML = `
+        <header class="module-hero" style="--mod:${m.color}">
+          <div class="module-num">${m.num}</div>
+          <div class="module-copy">
+            <div class="eyebrow">פרק ${m.num} מתוך ${PHYS.modules.length} · V-Style (מסלול מובנה)</div>
+            <h1>${m.title}</h1>
+            <p>${m.intro}</p>
+            ${PHYS.styleSwitchHtml(true)}
+          </div>
+          <div class="module-mastery">${skillBars(m.id)}</div>
+        </header>
 
-      <section id="lessons" class="page-section">
-        <div class="section-head"><h2>שיעורים</h2><p>רעיון אחד בכל שיעור: מנחשים, רואים, מבינים, פותרים.</p></div>
-        <div data-lessons></div>
-      </section>
+        <nav class="steps" aria-label="שלבי הפרק (V-Style)">
+          <a href="#" data-jump="v-intro">${I("bulb")} <b>1. הקדמה</b></a>
+          <a href="#" data-jump="summary">${I("doc")} <b>2. כללים ונוסחאות</b></a>
+          <a href="#" data-jump="v-examples">${I("book")} <b>3. דוגמאות פתורות</b></a>
+          <a href="#" data-jump="practice">${I("pencil")} <b>4. תרגול</b></a>
+          <a href="#" data-jump="lab">${I("flask")} <b>מעבדה</b></a>
+        </nav>
 
-      <section id="practice" class="page-section">
-        <div class="section-head"><h2>תרגול</h2><p>שאלות לבד – עם משוב על כל טעות נפוצה ורמזים בשלבים.</p></div>
-        <div data-quiz></div>
-        <h3 class="sub-head">דוגמאות פתורות צעד-אחר-צעד</h3>
-        <div data-worked>
-          ${m.worked.map((w, i) => {
-            const wFig = window.PHYS_FIGURES && window.PHYS_FIGURES.worked && window.PHYS_FIGURES.worked[`${m.id}-${i}`];
-            return `
-            <details class="worked">
-              <summary>דוגמה ${i + 1}: ${w.title}</summary>
-              <div class="worked-body">
-                <p>${w.q}</p>
-                ${wFig ? `<div class="ex-figure">${wFig}</div>` : ""}
-                <ol>${w.steps.map((s) => `<li>${s}</li>`).join("")}</ol>
-                <div class="final-answer">${I("check")} ${w.answer}</div>
-              </div>
-            </details>`;
-          }).join("")}
-        </div>
-      </section>
+        <section id="v-intro" class="page-section">
+          <div class="section-head"><span class="v-step-pill">שלב 1 מתוך 4</span><h2>הקדמה לנושא – על מה מדברים?</h2></div>
+          <div class="intuition" style="--mod:${m.color}">
+            <div class="intuition-label">${I("bulb")} תמונת הנושא</div>
+            <div class="intuition-body">
+              <p>${m.intro}</p>
+              ${m.intuition.picture}
+            </div>
+          </div>
+        </section>
 
-      <section id="summary" class="page-section">
-        <div class="section-head"><h2>סיכום</h2><p>כל מה שלמדנו בפרק, במקום אחד.</p></div>
-        <div class="intuition" style="--mod:${m.color}">
-          <div class="intuition-label">${I("bulb")} התמונה בראש</div>
-          <div class="intuition-body">${m.intuition.picture}</div>
-        </div>
-        <div class="notes-grid">
-          ${m.notes.map((n) => `<div class="note-card"><h3>${n.title}</h3>${n.html}</div>`).join("")}
-        </div>
-        <div class="formula-row">
-          ${m.formulas.map((f) => `<div class="formula-card"><div class="f-name">${f.name}</div><div class="f-tex">$$${f.tex}$$</div></div>`).join("")}
-        </div>
-        <div class="stack">${m.callouts.map((c) => `<div class="callout callout-${c.kind}">${c.html}</div>`).join("")}</div>
-        ${m.id === "acceleration" ? '<div class="panel picker" data-picker></div>' : ""}
-      </section>
+        <section id="summary" class="page-section">
+          <div class="section-head"><span class="v-step-pill">שלב 2 מתוך 4</span><h2>שלבים, כללים ונוסחאות</h2><p>השיטה, החוקים והנוסחאות המרכזיות שצריך לדעת לפני שפותרים.</p></div>
+          <div class="notes-grid">
+            ${m.notes.map((n) => `<div class="note-card"><h3>${n.title}</h3>${n.html}</div>`).join("")}
+          </div>
+          <div class="formula-row">
+            ${m.formulas.map((f) => `<div class="formula-card"><div class="f-name">${f.name}</div><div class="f-tex">$$${f.tex}$$</div></div>`).join("")}
+          </div>
+          <div class="stack">${m.callouts.map((c) => `<div class="callout callout-${c.kind}">${c.html}</div>`).join("")}</div>
+          ${m.id === "acceleration" ? '<div class="panel picker" data-picker></div>' : ""}
+        </section>
 
-      <section id="lab" class="page-section">
-        <div class="section-head"><h2>מעבדה חופשית</h2><p>בלי משימה – שנו, הפעילו, ותראו מה קורה.</p></div>
-        <div class="lab-bench" data-sim></div>
-      </section>
+        <section id="v-examples" class="page-section">
+          <div class="section-head"><span class="v-step-pill">שלב 3 מתוך 4</span><h2>שאלות לדוגמה – פתרון מפורט שלב-אחר-שלב</h2><p>עברו על הדוגמאות הפתורות (עם איורים וכל השלבים) לפני שניגשים לתרגול לבד.</p></div>
+          <div data-worked>${workedMarkup}</div>
+        </section>
 
-      <section id="watch" class="page-section">
-        <div class="section-head"><h2>סרטונים</h2><p>הסבר נוסף בקול אחר – רשות.</p></div>
-        <div class="video-grid">${m.videos.map(videoCard).join("")}</div>
-      </section>
+        <section id="practice" class="page-section">
+          <div class="section-head"><span class="v-step-pill">שלב 4 מתוך 4</span><h2>תרגול שאלות דומות</h2><p>עכשיו תורכם – עם משוב על טעויות נפוצות, רמזים ופתרון מלא.</p></div>
+          <div data-quiz></div>
+        </section>
 
-      <div class="module-end">
-        <div><strong>סיימתם את הפרק?</strong> <span class="muted">${next ? "ממשיכים הלאה:" : "סיימתם את כל החומר – כל הכבוד!"}</span></div>
-        ${next ? `<a class="btn btn-primary" href="#${next.id}">פרק ${next.num}: ${next.short} ${I("arrow-left")}</a>` : `<a class="btn" href="#physics">חזרה לפיזיקה י'</a>`}
-      </div>`;
+        <section id="lab" class="page-section">
+          <div class="section-head"><h2>מעבדה חופשית (להמחשה)</h2><p>שנו ערכים וראו את הנוסחאות קורות בזמן אמת.</p></div>
+          <div class="lab-bench" data-sim></div>
+        </section>
 
-    [".module-hero", "#summary", "#watch", "[data-worked]"].forEach((sel) => PHYS.renderMath(view.querySelector(sel)));
+        <section id="watch" class="page-section">
+          <div class="section-head"><h2>סרטונים ושיעורים אינטראקטיביים</h2><p>רוצים גם שיעורי ניחוש וסימולציה? אפשר לעבור ל-T-Style או לצפות בסרטונים:</p></div>
+          <div class="video-grid">${m.videos.map(videoCard).join("")}</div>
+        </section>
 
-    PHYS.renderLessonList(view.querySelector("[data-lessons]"), m.id);
+        <div class="module-end">
+          <div><strong>סיימתם את הפרק?</strong> <span class="muted">${next ? "ממשיכים הלאה:" : "סיימתם את כל החומר – כל הכבוד!"}</span></div>
+          ${next ? `<a class="btn btn-primary" href="#${next.id}">פרק ${next.num}: ${next.short} ${I("arrow-left")}</a>` : `<a class="btn" href="#physics">חזרה לפיזיקה י'</a>`}
+        </div>`;
+
+      [".module-hero", "#v-intro", "#summary", "#v-examples", "#watch"].forEach((sel) => PHYS.renderMath(view.querySelector(sel)));
+    } else {
+      view.innerHTML = `
+        <header class="module-hero" style="--mod:${m.color}">
+          <div class="module-num">${m.num}</div>
+          <div class="module-copy">
+            <div class="eyebrow">פרק ${m.num} מתוך ${PHYS.modules.length} · T-Style (ניחוש וסימולציה)</div>
+            <h1>${m.title}</h1>
+            <p>${m.intro}</p>
+            ${PHYS.styleSwitchHtml(true)}
+          </div>
+          <div class="module-mastery">${skillBars(m.id)}</div>
+        </header>
+
+        <nav class="steps" aria-label="חלקי הפרק">
+          <a href="#" data-jump="lessons">${I("route")} <b>שיעורים</b></a>
+          <a href="#" data-jump="practice">${I("pencil")} <b>תרגול</b></a>
+          <a href="#" data-jump="summary">${I("doc")} <b>סיכום</b></a>
+          <a href="#" data-jump="lab">${I("flask")} <b>מעבדה</b></a>
+          <a href="#" data-jump="watch">${I("film")} <b>סרטונים</b></a>
+        </nav>
+
+        <section id="lessons" class="page-section">
+          <div class="section-head"><h2>שיעורים</h2><p>רעיון אחד בכל שיעור: מנחשים, רואים, מבינים, פותרים.</p></div>
+          <div data-lessons></div>
+        </section>
+
+        <section id="practice" class="page-section">
+          <div class="section-head"><h2>תרגול</h2><p>שאלות לבד – עם משוב על כל טעות נפוצה ורמזים בשלבים.</p></div>
+          <div data-quiz></div>
+          <h3 class="sub-head">דוגמאות פתורות צעד-אחר-צעד</h3>
+          <div data-worked>${workedMarkup}</div>
+        </section>
+
+        <section id="summary" class="page-section">
+          <div class="section-head"><h2>סיכום</h2><p>כל מה שלמדנו בפרק, במקום אחד.</p></div>
+          <div class="intuition" style="--mod:${m.color}">
+            <div class="intuition-label">${I("bulb")} התמונה בראש</div>
+            <div class="intuition-body">${m.intuition.picture}</div>
+          </div>
+          <div class="notes-grid">
+            ${m.notes.map((n) => `<div class="note-card"><h3>${n.title}</h3>${n.html}</div>`).join("")}
+          </div>
+          <div class="formula-row">
+            ${m.formulas.map((f) => `<div class="formula-card"><div class="f-name">${f.name}</div><div class="f-tex">$$${f.tex}$$</div></div>`).join("")}
+          </div>
+          <div class="stack">${m.callouts.map((c) => `<div class="callout callout-${c.kind}">${c.html}</div>`).join("")}</div>
+          ${m.id === "acceleration" ? '<div class="panel picker" data-picker></div>' : ""}
+        </section>
+
+        <section id="lab" class="page-section">
+          <div class="section-head"><h2>מעבדה חופשית</h2><p>בלי משימה – שנו, הפעילו, ותראו מה קורה.</p></div>
+          <div class="lab-bench" data-sim></div>
+        </section>
+
+        <section id="watch" class="page-section">
+          <div class="section-head"><h2>סרטונים</h2><p>הסבר נוסף בקול אחר – רשות.</p></div>
+          <div class="video-grid">${m.videos.map(videoCard).join("")}</div>
+        </section>
+
+        <div class="module-end">
+          <div><strong>סיימתם את הפרק?</strong> <span class="muted">${next ? "ממשיכים הלאה:" : "סיימתם את כל החומר – כל הכבוד!"}</span></div>
+          ${next ? `<a class="btn btn-primary" href="#${next.id}">פרק ${next.num}: ${next.short} ${I("arrow-left")}</a>` : `<a class="btn" href="#physics">חזרה לפיזיקה י'</a>`}
+        </div>`;
+
+      [".module-hero", "#summary", "#watch", "[data-worked]"].forEach((sel) => PHYS.renderMath(view.querySelector(sel)));
+      PHYS.renderLessonList(view.querySelector("[data-lessons]"), m.id);
+    }
+
     const pickerRoot = view.querySelector("[data-picker]");
     if (pickerRoot) PHYS.createEquationPicker(pickerRoot);
 
@@ -591,6 +755,7 @@
     } else window.scrollTo(0, 0);
     lastLesson = lesson || null;
     renderProgress();
+    syncStyleUI();
     if (PHYS.updateFeedbackContext) PHYS.updateFeedbackContext();
   }
   window.addEventListener("hashchange", route);
