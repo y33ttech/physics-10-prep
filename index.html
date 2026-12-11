@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&family=Secular+One&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-  <link rel="stylesheet" href="styles/custom.css?v=a488d2f1">
+  <link rel="stylesheet" href="styles/custom.css?v=9d221ebe">
 
   <!-- Before first paint: hide the static copy and apply the saved theme -->
   <script>
@@ -35,20 +35,16 @@
         <span class="brand-text">בגרויות אונליין<small>מתמטיקה א'–י' · פיזיקה י'</small></span>
       </a>
 
-      <nav class="tabs" aria-label="פרקים">
+      <nav class="tabs" id="main-tabs" aria-label="ניווט ראשי">
         <a href="#home" data-route="home">בית</a>
         <a href="#math" data-route="math" class="tab-math">מתמטיקה א'–י'</a>
-        <a href="#mistakes" data-route="mistakes" class="tab-mistakes">אתר את הטעות</a>
-        <a href="#vectors" data-route="vectors"><span class="tab-num">1</span> וקטורים</a>
-        <a href="#velocity" data-route="velocity"><span class="tab-num">2</span> מהירות</a>
-        <a href="#acceleration" data-route="acceleration"><span class="tab-num">3</span> תאוצה</a>
-        <a href="#exam" data-route="exam" class="tab-exam">מבחן</a>
+        <a href="#physics" data-route="physics" class="tab-physics">פיזיקה י'</a>
       </nav>
 
       <div class="topbar-actions">
-        <div class="progress-wrap" title="ההתקדמות נשמרת בדפדפן הזה">
+        <div class="progress-wrap" id="progress-wrap" title="ההתקדמות נשמרת בדפדפן הזה">
           <span class="progress-label" id="progress-text">שיעורים 0/12 · נושאים שנמדדו 0/13</span>
-          <div class="progress-track" role="progressbar" aria-label="שיעורים שהושלמו" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar">
+          <div class="progress-track" role="progressbar" aria-label="התקדמות" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar">
             <div class="progress-fill" id="progress-fill"></div>
           </div>
         </div>
@@ -386,26 +382,26 @@
 
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-  <script defer src="js/icons.js?v=a488d2f1"></script>
-  <script defer src="data/curriculum.js?v=a488d2f1"></script>
-  <script defer src="data/questions.js?v=a488d2f1"></script>
-  <script defer src="data/exam.js?v=a488d2f1"></script>
-  <script defer src="data/lessons.js?v=a488d2f1"></script>
-  <script defer src="data/math-elementary.js?v=a488d2f1"></script>
-  <script defer src="data/math-secondary.js?v=a488d2f1"></script>
-  <script defer src="data/mistakes.js?v=a488d2f1"></script>
-  <script defer src="js/sim-vectors.js?v=a488d2f1"></script>
-  <script defer src="js/sim-kinematics.js?v=a488d2f1"></script>
-  <script defer src="js/sim-angle.js?v=a488d2f1"></script>
-  <script defer src="js/mastery.js?v=a488d2f1"></script>
-  <script defer src="js/exam-core.js?v=a488d2f1"></script>
-  <script defer src="js/quiz-engine.js?v=a488d2f1"></script>
-  <script defer src="js/equation-picker.js?v=a488d2f1"></script>
-  <script defer src="js/lesson-engine.js?v=a488d2f1"></script>
-  <script defer src="js/exam.js?v=a488d2f1"></script>
-  <script defer src="js/math-view.js?v=a488d2f1"></script>
-  <script defer src="js/mistakes-game.js?v=a488d2f1"></script>
-  <script defer src="js/trinomial-game.js?v=a488d2f1"></script>
-  <script defer src="js/app.js?v=a488d2f1"></script>
+  <script defer src="js/icons.js?v=9d221ebe"></script>
+  <script defer src="data/curriculum.js?v=9d221ebe"></script>
+  <script defer src="data/questions.js?v=9d221ebe"></script>
+  <script defer src="data/exam.js?v=9d221ebe"></script>
+  <script defer src="data/lessons.js?v=9d221ebe"></script>
+  <script defer src="data/math-elementary.js?v=9d221ebe"></script>
+  <script defer src="data/math-secondary.js?v=9d221ebe"></script>
+  <script defer src="data/mistakes.js?v=9d221ebe"></script>
+  <script defer src="js/sim-vectors.js?v=9d221ebe"></script>
+  <script defer src="js/sim-kinematics.js?v=9d221ebe"></script>
+  <script defer src="js/sim-angle.js?v=9d221ebe"></script>
+  <script defer src="js/mastery.js?v=9d221ebe"></script>
+  <script defer src="js/exam-core.js?v=9d221ebe"></script>
+  <script defer src="js/quiz-engine.js?v=9d221ebe"></script>
+  <script defer src="js/equation-picker.js?v=9d221ebe"></script>
+  <script defer src="js/lesson-engine.js?v=9d221ebe"></script>
+  <script defer src="js/exam.js?v=9d221ebe"></script>
+  <script defer src="js/math-view.js?v=9d221ebe"></script>
+  <script defer src="js/mistakes-game.js?v=9d221ebe"></script>
+  <script defer src="js/trinomial-game.js?v=9d221ebe"></script>
+  <script defer src="js/app.js?v=9d221ebe"></script>
 </body>
 </html>

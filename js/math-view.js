@@ -29,6 +29,7 @@ window.PHYS = window.PHYS || {};
   let store = loadStore();
   function saveStore() {
     try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {}
+    if (PHYS.refreshProgress) PHYS.refreshProgress();
   }
 
   function allGrades() { return (window.MATH_DATA && window.MATH_DATA.grades) || []; }

@@ -25,16 +25,72 @@
     } catch (e) { console.warn(e); }
   };
 
-  /* ---------- header: lessons + measured topics ---------- */
+  /* ---------- context (home | math | physics) ---------- */
+  let currentRealm = "home";
+  const mainTabs = document.getElementById("main-tabs");
+  const progressWrap = document.getElementById("progress-wrap");
+
+  function renderTopbar(realm, activeRoute) {
+    currentRealm = realm;
+    if (realm === "physics") {
+      mainTabs.innerHTML = `
+        <a href="#home" data-route="home" class="tab-back">${I("arrow-right")} בית</a>
+        <span class="tab-sep" aria-hidden="true"></span>
+        <a href="#physics" data-route="physics">פיזיקה י'</a>
+        <a href="#vectors" data-route="vectors"><span class="tab-num">1</span> וקטורים</a>
+        <a href="#velocity" data-route="velocity"><span class="tab-num">2</span> מהירות</a>
+        <a href="#acceleration" data-route="acceleration"><span class="tab-num">3</span> תאוצה</a>
+        <a href="#exam" data-route="exam" class="tab-exam">מבחן</a>
+        <a href="#math" data-route="math" class="tab-switch">מעבר למתמטיקה</a>`;
+    } else if (realm === "math") {
+      mainTabs.innerHTML = `
+        <a href="#home" data-route="home" class="tab-back">${I("arrow-right")} בית</a>
+        <span class="tab-sep" aria-hidden="true"></span>
+        <a href="#math" data-route="math" class="tab-math">מתמטיקה א'–י'</a>
+        <a href="#mistakes" data-route="mistakes" class="tab-mistakes">אתר את הטעות</a>
+        <a href="#trinomial" data-route="trinomial" class="tab-tri">פיצוח טרינום</a>
+        <a href="#physics" data-route="physics" class="tab-switch">מעבר לפיזיקה</a>`;
+    } else {
+      mainTabs.innerHTML = `
+        <a href="#home" data-route="home">בית</a>
+        <a href="#math" data-route="math" class="tab-math">מתמטיקה א'–י'</a>
+        <a href="#physics" data-route="physics" class="tab-physics">פיזיקה י'</a>`;
+    }
+    mainTabs.querySelectorAll("a").forEach((a) => {
+      const on = a.dataset.route === activeRoute;
+      a.classList.toggle("active", on);
+      if (on) {
+        a.setAttribute("aria-current", "page");
+        if (mainTabs.scrollWidth > mainTabs.clientWidth) a.scrollIntoView({ block: "nearest", inline: "nearest" });
+      } else a.removeAttribute("aria-current");
+    });
+    if (progressWrap) progressWrap.hidden = realm === "home";
+    formulaBtn.hidden = realm === "home";
+  }
+
+  /* ---------- header: context-aware progress ---------- */
   function renderProgress() {
+    const label = document.getElementById("progress-text");
+    const fill = document.getElementById("progress-fill");
+    const bar = document.getElementById("progress-bar");
+    if (currentRealm === "math") {
+      const ms = PHYS.mathView ? PHYS.mathView.summary() : { done: 0, total: 0 };
+      const mg = PHYS.mistakesGame ? PHYS.mistakesGame.summary() : { solved: 0, total: 0 };
+      label.textContent = `תרגילי מתמטיקה ${ms.done}/${ms.total} · תיקי טעויות ${mg.solved}/${mg.total}`;
+      const p = ms.total ? Math.round((ms.done / ms.total) * 100) : 0;
+      fill.style.width = p + "%";
+      bar.setAttribute("aria-valuenow", String(p));
+      return;
+    }
     const done = PHYS.mastery.lessonsDone(), total = PHYS.lessons.length;
     const m = PHYS.mastery.overall(), c = PHYS.mastery.coverage();
-    document.getElementById("progress-text").textContent =
+    label.textContent =
       `שיעורים ${done}/${total} · נושאים שנמדדו ${c.assessed}/${c.total}${m === null ? "" : ` · שליטה בהם ${pct(m)}`}`;
     const p = total ? Math.round((done / total) * 100) : 0;
-    document.getElementById("progress-fill").style.width = p + "%";
-    document.getElementById("progress-bar").setAttribute("aria-valuenow", String(p));
+    fill.style.width = p + "%";
+    bar.setAttribute("aria-valuenow", String(p));
   }
+  PHYS.refreshProgress = renderProgress;
   PHYS.mastery.onChange(renderProgress);
 
   document.getElementById("reset-progress").addEventListener("click", () => {
@@ -63,41 +119,58 @@
   });
   applyThemeIcon();
 
-  /* ---------- formula drawer ---------- */
+  /* ---------- formula drawer (context-aware for Math vs Physics) ---------- */
   const drawer = document.getElementById("formula-drawer");
   const backdrop = document.getElementById("drawer-backdrop");
   const formulaBtn = document.getElementById("formula-btn");
-  let drawerBuilt = false, lastFocus = null;
-  function buildDrawer() {
+  let drawerRealm = null, lastFocus = null;
+  function buildDrawer(realm) {
     const body = document.getElementById("drawer-body");
-    body.innerHTML =
-      PHYS.formulaSheet.map((sec) => `
-        <section>
-          <h3>${sec.title}</h3>
-          ${sec.items.map((f) => `<div class="formula-card"><div class="f-name">${f.name}</div><div class="f-tex">$$${f.tex}$$</div></div>`).join("")}
-        </section>`).join("") +
-      `<section>
-         <h3>המרת יחידות</h3>
-         <div class="callout callout-info" style="margin-bottom:10px">
-           $\\text{km/h}\\to\\text{m/s}$: <strong>מחלקים</strong> ב-$3.6$ · $\\text{m/s}\\to\\text{km/h}$: <strong>כופלים</strong> ב-$3.6$
-         </div>
-         <table class="units-table"><tbody>
-           ${PHYS.unitTable.map(([a, b]) => `<tr><td>${a}</td><td>=</td><td>${b}</td></tr>`).join("")}
-         </tbody></table>
-       </section>
-       <section>
-         <h3>כללי סימנים</h3>
-         <div class="callout callout-warn">
-           בוחרים כיוון חיובי אחד לכל השאלה.<br>
-           $a$ ו-$v$ באותו סימן → <strong>מאיץ</strong> · סימנים הפוכים → <strong>מאט</strong>.<br>
-           "ממנוחה" → $v_0=0$ · "עד לעצירה" → $v=0$.
-         </div>
-       </section>`;
+    const isMath = realm === "math";
+    const mathSecs = PHYS.formulaSheet.filter((s) => s.title.includes("מתמטיקה"));
+    const physSecs = PHYS.formulaSheet.filter((s) => !s.title.includes("מתמטיקה"));
+    const renderSecs = (secs) => secs.map((sec) => `
+      <section>
+        <h3>${sec.title}</h3>
+        ${sec.items.map((f) => `<div class="formula-card"><div class="f-name">${f.name}</div><div class="f-tex">$$${f.tex}$$</div></div>`).join("")}
+      </section>`).join("");
+    const physExtras = `
+      <section>
+        <h3>המרת יחידות</h3>
+        <div class="callout callout-info" style="margin-bottom:10px">
+          $\\text{km/h}\\to\\text{m/s}$: <strong>מחלקים</strong> ב-$3.6$ · $\\text{m/s}\\to\\text{km/h}$: <strong>כופלים</strong> ב-$3.6$
+        </div>
+        <table class="units-table"><tbody>
+          ${PHYS.unitTable.map(([a, b]) => `<tr><td>${a}</td><td>=</td><td>${b}</td></tr>`).join("")}
+        </tbody></table>
+      </section>
+      <section>
+        <h3>כללי סימנים</h3>
+        <div class="callout callout-warn">
+          בוחרים כיוון חיובי אחד לכל השאלה.<br>
+          $a$ ו-$v$ באותו סימן → <strong>מאיץ</strong> · סימנים הפוכים → <strong>מאט</strong>.<br>
+          "ממנוחה" → $v_0=0$ · "עד לעצירה" → $v=0$.
+        </div>
+      </section>`;
+    const mathExtras = `
+      <section>
+        <h3>בדיקות מהירות באלגברה</h3>
+        <div class="callout callout-info">
+          <strong>כפל מקוצר $(x\\pm b)^2$:</strong> שורש למספר החופשי = חצי ממקדם $x$!<br>
+          <strong>טרינום $x^2+bx+c$:</strong> זוג מספרים שמכפלתם $c$ וסכומם $b$ (כשהמקדם של $x^2$ הוא $1$).<br>
+          <strong>שבר הפוך:</strong> $\\frac{x-1}{1-x}=-1$ ($x\\neq 1$).
+        </div>
+      </section>`;
+    document.getElementById("drawer-title").textContent = isMath ? "דף נוסחאות · מתמטיקה" : "דף נוסחאות · פיזיקה";
+    body.innerHTML = isMath
+      ? renderSecs(mathSecs) + mathExtras
+      : renderSecs(physSecs) + physExtras;
     PHYS.renderMath(body);
-    drawerBuilt = true;
+    drawerRealm = realm;
   }
   function openDrawer() {
-    if (!drawerBuilt) buildDrawer();
+    const targetRealm = currentRealm === "math" ? "math" : "physics";
+    if (drawerRealm !== targetRealm) buildDrawer(targetRealm);
     lastFocus = document.activeElement;
     drawer.hidden = false; backdrop.hidden = false;
     document.getElementById("drawer-close").focus();
@@ -203,19 +276,77 @@
     }).join("")}</div>`;
   }
 
-  /* ---------- home ---------- */
+  /* ---------- home (clean subject chooser) ---------- */
   function renderHome() {
+    const ms = PHYS.mathView ? PHYS.mathView.summary() : { done: 0, total: 0, topics: 0, grades: 10 };
+    const mg = PHYS.mistakesGame ? PHYS.mistakesGame.summary() : { solved: 0, total: 0 };
+    const tg = PHYS.trinomialGame ? PHYS.trinomialGame.summary() : { solved: 0 };
+    const physDone = PHYS.mastery.lessonsDone(), physTotal = PHYS.lessons.length;
+
+    view.innerHTML = `
+      <section class="landing-hero">
+        <div class="eyebrow">בגרויות אונליין · למידה אינטואיטיבית</div>
+        <h1>לא לשנן נוסחאות.<br><span class="marker">להבין למה</span> הן קורות.</h1>
+        <p>במה בא לך להתמקד עכשיו? בחרו מקצוע כדי להיכנס לסביבת הלימוד הנקייה שלו:</p>
+      </section>
+
+      <section class="subject-chooser" aria-label="בחירת מקצוע">
+        <a class="subject-card subject-math" href="#math">
+          <div class="subject-top">
+            <span class="subject-icon">${I("sigma")}</span>
+            <span class="subject-badge">כיתות א'–י'</span>
+          </div>
+          <h2>מתמטיקה</h2>
+          <p class="subject-lead">להבין סוף-סוף <em>למה</em> כל חוק עובד – מלוח הכפל ושברים ועד $\\frac{x-1}{1-x}=-1$, טרינום, נגזרות וגיאומטריה י'.</p>
+          <ul class="subject-bullets">
+            <li>${I("check")}<span><strong>${ms.grades} כיתות · ${ms.topics} נושאים</strong> ו-${ms.total} תרגילים ברמת קושי עולה</span></li>
+            <li>${I("check")}<span>שאלת סקרנות לפני כל הגדרה + קישור לחומר קודם</span></li>
+            <li>${I("check")}<span>כולל מיני-משחקים: <strong>אתר את הטעות</strong> ו<strong>פיצוח טרינום</strong></span></li>
+          </ul>
+          <div class="subject-foot">
+            <span class="subject-prog">תרגילים: ${ms.done}/${ms.total} · תיקי טעויות: ${mg.solved}/${mg.total}</span>
+            <span class="btn btn-primary btn-sm">כניסה למתמטיקה ${I("arrow-left")}</span>
+          </div>
+        </a>
+
+        <a class="subject-card subject-physics" href="#physics">
+          <div class="subject-top">
+            <span class="subject-icon">${I("flask")}</span>
+            <span class="subject-badge">כיתה י'</span>
+          </div>
+          <h2>פיזיקה</h2>
+          <p class="subject-lead">לראות וקטורים, מהירות קבועה ותאוצה קבועה קורים מול העיניים בסימולציות אינטראקטיביות – בלי לשנן.</p>
+          <ul class="subject-bullets">
+            <li>${I("check")}<span><strong>${physTotal} שיעורים מודרכים</strong> עם ניחוש, סימולציה ואתגרים חיים</span></li>
+            <li>${I("check")}<span><strong>${PHYS.questions.length} שאלות תרגול</strong> עם משוב על טעויות נפוצות ורמזים</span></li>
+            <li>${I("check")}<span><strong>מצב מבחן מלא</strong> עם שעון, ניקוד לכל סעיף ודוח שליטה</span></li>
+          </ul>
+          <div class="subject-foot">
+            <span class="subject-prog">שיעורים שהושלמו: ${physDone}/${physTotal}</span>
+            <span class="btn btn-primary btn-sm">כניסה לפיזיקה ${I("arrow-left")}</span>
+          </div>
+        </a>
+      </section>
+
+      <section class="quick-games" aria-label="גישה מהירה למיני-משחקים">
+        <span class="qg-label">${I("spark")} בא לך תרגול קצר ומהיר?</span>
+        <a class="qg-pill" href="#mistakes">${I("eye")} אתר את הטעות! <small>(${mg.solved}/${mg.total})</small></a>
+        <a class="qg-pill" href="#trinomial">${I("target")} פיצוח טרינום! <small>(${tg.solved} פוצחו)</small></a>
+        <a class="qg-pill" href="#exam">${I("pencil")} מבחן בפיזיקה</a>
+      </section>`;
+    PHYS.renderMath(view);
+  }
+
+  /* ---------- physics hub (#physics) ---------- */
+  function renderPhysicsHome() {
     const migrated = PHYS.mastery.lessonsDone() === 0 && PHYS.questions.some((q) => PHYS.mastery.isSolved(q.id));
     const cov = PHYS.mastery.coverage();
-    const ms = PHYS.mathView ? PHYS.mathView.summary() : { done: 0, total: 0, topics: 0, grades: 10 };
-    const mg = PHYS.mistakesGame ? PHYS.mistakesGame.summary() : { solved: 0, total: 0, points: 0 };
-    const tg = PHYS.trinomialGame ? PHYS.trinomialGame.summary() : { solved: 0, points: 0 };
     view.innerHTML = `
       <section class="home-hero">
         <div class="hero-copy">
-          <div class="eyebrow">בגרויות אונליין · מתמטיקה א'–י' ופיזיקה י'</div>
-          <h1>לא לשנן נוסחאות.<br><span class="marker">להבין למה</span> הן קורות.</h1>
-          <p>מתחילים מסקרנות (לא מהגדרות יבשות!), מגלים למה כל חוק קיים, ומתרגלים בשלבים – עם סימולציות בפיזיקה, מסלול מתמטיקה מלא מכיתה א' עד י', ומיני-משחק בלשי של טעויות אמיתיות ממבחנים.</p>
+          <div class="eyebrow">מעבדת פיזיקה · כיתה י'</div>
+          <h1>לא לשנן נוסחאות.<br><span class="marker">לראות</span> אותן קורות.</h1>
+          <p>${PHYS.lessons.length} שיעורים קצרים על וקטורים ותנועה. בכל שיעור מתחילים בניחוש קצר, רואים את התופעה בסימולציה, מבינים למה – ורק אז פותרים לבד.</p>
         </div>
         <svg class="hero-figure" viewBox="0 0 260 200" aria-hidden="true">
           <defs><marker id="hh" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
@@ -226,40 +357,10 @@
         </svg>
       </section>
 
-      <section class="hub-grid" aria-label="מסלולי הלימוד החדשים">
-        <a class="hub-card hub-math" href="#math">
-          <div class="hub-kicker">${I("book")} מתמטיקה · כיתות א'–י'</div>
-          <h2>כל החומר מכיתה א' עד י' – עם ההסבר של ה"למה"</h2>
-          <p>${ms.topics} נושאים ו-${ms.total} תרגילים ברמת קושי עולה, כולל פירוק של $\\frac{x-1}{1-x}=-1$, נגזרות עם פרמטר, פולינומים וגיאומטריה י' – עם קישור ישיר לחומר קודם.</p>
-          <div class="hub-foot">
-            <span>נפתרו ${ms.done}/${ms.total} תרגילים</span>
-            <span class="hub-cta">למסלול מתמטיקה ${I("arrow-left")}</span>
-          </div>
-        </a>
-        <a class="hub-card hub-mistakes" href="#mistakes">
-          <div class="hub-kicker">${I("eye")} מיני-משחק בלשי</div>
-          <h2>אתר את הטעות! (כולל מבחנים אמיתיים)</h2>
-          <p>עברו שורה-שורה על מחברת תלמיד, תפסו איפה קרתה הטעות הראשונה – כמו $(kx^2)'=kx$, אלכסוני מקבילית, יחס $GO:OC$ וצמצום שברים – והסבירו למה.</p>
-          <div class="hub-foot">
-            <span>פוצחו ${mg.solved}/${mg.total} תיקים</span>
-            <span class="hub-cta">להתחיל לשחק ${I("arrow-left")}</span>
-          </div>
-        </a>
-        <a class="hub-card hub-trinomial" href="#trinomial">
-          <div class="hub-kicker">${I("target")} מיני-משחק · כיתה ט'</div>
-          <h2>פיצוח טרינום! (סכום ומכפלה)</h2>
-          <p>בדיקה מהירה בראש כמו $x^2+5x+6$: מפרקים את $6$ לזוגות כפל ($6\cdot 1, \; 2\cdot 3$) ומוצאים מי נותן $5$ בסכום – ב-4 רמות קושי עולות!</p>
-          <div class="hub-foot">
-            <span>פוצחו ${tg.solved} טרינומים · ${tg.points} נק׳</span>
-            <span class="hub-cta">לשחק עכשיו ${I("arrow-left")}</span>
-          </div>
-        </a>
-      </section>
-
       <div class="home-top">
         ${nextStepCard()}
         <section class="panel mastery-panel">
-          <div class="panel-head"><h3>${I("chart")} פיזיקה י' – מה אתם כבר יודעים</h3><span class="muted">נמדדו ${cov.assessed} מתוך ${cov.total}</span></div>
+          <div class="panel-head"><h3>${I("chart")} מה אתם כבר יודעים</h3><span class="muted">נמדדו ${cov.assessed} מתוך ${cov.total}</span></div>
           <p class="muted small">נושא נמדד אחרי שתי שאלות שונות לפחות. ניסיון ראשון שווה הכי הרבה; חזרה על אותה שאלה מזיזה את הציון רק חלקית. לחצו על נושא לתרגול ממוקד.</p>
           ${PHYS.modules.map((m) => `<div class="mastery-module"><h4>${m.num}. ${m.short}</h4>${skillBars(m.id)}</div>`).join("")}
         </section>
@@ -280,11 +381,11 @@
       </section>
 
       <section class="home-section scope">
-        <div class="section-head"><h2>${I("doc")} מה יש באתר</h2></div>
+        <div class="section-head"><h2>${I("doc")} מה יש בקורס הפיזיקה – ומה אין</h2></div>
         <ul class="plain-list">
-          <li>${I("check")}<span><strong>מתמטיקה א'–י':</strong> כל החומר עם שאלות סקרנות, הסברי "למה", קישורים לכיתות קודמות ותרגילים ברמת קושי עולה.</span></li>
-          <li>${I("check")}<span><strong>אתר את הטעות:</strong> מיני-משחק בלשי עם ${mg.total} תיקים כולל טעויות אמיתיות ממבחנים בכיתה י'.</span></li>
-          <li>${I("check")}<span><strong>פיזיקה י':</strong> חיבור וחיסור וקטורים, רכיבים וזוויות, תנועה שוות מהירות ותאוצה קבועה אופקית (ללא נפילה חופשית).</span></li>
+          <li>${I("check")}<span>חיבור וחיסור וקטורים, רכיבים וזוויות.</span></li>
+          <li>${I("check")}<span>תנועה בקו ישר <strong>אופקי</strong>: מהירות קבועה ותאוצה קבועה, גרפים ובעיות מפגש.</span></li>
+          <li>${I("close")}<span>נפילה חופשית וזריקה אנכית – <strong>לא בחומר הזה</strong>.</span></li>
           <li>${I("warn")}<span>ההתקדמות נשמרת רק בדפדפן הזה, במכשיר הזה.</span></li>
         </ul>
       </section>`;
@@ -386,7 +487,7 @@
 
       <div class="module-end">
         <div><strong>סיימתם את הפרק?</strong> <span class="muted">${next ? "ממשיכים הלאה:" : "סיימתם את כל החומר – כל הכבוד!"}</span></div>
-        ${next ? `<a class="btn btn-primary" href="#${next.id}">פרק ${next.num}: ${next.short} ${I("arrow-left")}</a>` : `<a class="btn" href="#home">חזרה לדף הבית</a>`}
+        ${next ? `<a class="btn btn-primary" href="#${next.id}">פרק ${next.num}: ${next.short} ${I("arrow-left")}</a>` : `<a class="btn" href="#physics">חזרה לפיזיקה י'</a>`}
       </div>`;
 
     [".module-hero", "#summary", "#watch", "[data-worked]"].forEach((sel) => PHYS.renderMath(view.querySelector(sel)));
@@ -433,33 +534,34 @@
     const lesson = m && sub && PHYS.lessons.find((l) => l.id === sub && l.module === m.id);
     const exam = modId === "exam";
     const examRun = exam && sub === "run";
+    const isPhysicsHome = modId === "physics";
     const isMath = modId === "math";
     const isMistakes = modId === "mistakes";
     const isTrinomial = modId === "trinomial";
+    const realm = (isPhysicsHome || m || exam) ? "physics" : (isMath || isMistakes || isTrinomial) ? "math" : "home";
     document.body.classList.toggle("in-workspace", !!lesson || examRun);
     view.classList.remove("view-enter");
     if (lesson) { view.innerHTML = ""; active.push(PHYS.renderLesson(view, lesson)); }
     else if (examRun) { view.innerHTML = ""; active.push(PHYS.renderExamRun(view)); }
     else if (exam && sub && sub.startsWith("report-")) active.push(PHYS.renderExamReport(view, +sub.slice(7) || 0));
     else if (exam) active.push(PHYS.renderExamHome(view));
+    else if (isPhysicsHome) renderPhysicsHome();
     else if (isMath && PHYS.mathView) PHYS.mathView.render(view, sub);
     else if (isMistakes && PHYS.mistakesGame) PHYS.mistakesGame.render(view, sub);
     else if (isTrinomial && PHYS.trinomialGame) PHYS.trinomialGame.render(view);
     else if (m) renderModule(m);
     else renderHome();
     void view.offsetWidth; view.classList.add("view-enter");
-    const activeRoute = exam ? "exam" : (isMath || isTrinomial) ? "math" : isMistakes ? "mistakes" : m ? m.id : "home";
-    document.querySelectorAll(".tabs a").forEach((a) => {
-      const on = a.dataset.route === activeRoute;
-      a.classList.toggle("active", on);
-      if (on) {
-        a.setAttribute("aria-current", "page");
-        const nav = a.parentElement;
-        if (nav.scrollWidth > nav.clientWidth) a.scrollIntoView({ block: "nearest", inline: "nearest" });
-      } else a.removeAttribute("aria-current");
-    });
+    const activeRoute = exam ? "exam"
+      : isPhysicsHome ? "physics"
+      : isMath ? "math"
+      : isMistakes ? "mistakes"
+      : isTrinomial ? "trinomial"
+      : m ? m.id : "home";
+    renderTopbar(realm, activeRoute);
     const prefix = lesson ? lesson.title + " · "
       : exam ? "מבחן · "
+      : isPhysicsHome ? "פיזיקה י' · "
       : isMath && PHYS.mathView ? PHYS.mathView.titleFor(sub) + " · "
       : isMistakes ? "אתר את הטעות · "
       : isTrinomial ? "פיצוח טרינום · "

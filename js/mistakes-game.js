@@ -23,6 +23,7 @@ window.PHYS = window.PHYS || {};
   let state = loadState();
   function saveState() {
     try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+    if (PHYS.refreshProgress) PHYS.refreshProgress();
   }
 
   function rankOf(solvedCount) {
