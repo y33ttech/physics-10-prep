@@ -453,15 +453,19 @@
         <div data-quiz></div>
         <h3 class="sub-head">דוגמאות פתורות צעד-אחר-צעד</h3>
         <div data-worked>
-          ${m.worked.map((w, i) => `
+          ${m.worked.map((w, i) => {
+            const wFig = window.PHYS_FIGURES && window.PHYS_FIGURES.worked && window.PHYS_FIGURES.worked[`${m.id}-${i}`];
+            return `
             <details class="worked">
               <summary>דוגמה ${i + 1}: ${w.title}</summary>
               <div class="worked-body">
                 <p>${w.q}</p>
+                ${wFig ? `<div class="ex-figure">${wFig}</div>` : ""}
                 <ol>${w.steps.map((s) => `<li>${s}</li>`).join("")}</ol>
                 <div class="final-answer">${I("check")} ${w.answer}</div>
               </div>
-            </details>`).join("")}
+            </details>`;
+          }).join("")}
         </div>
       </section>
 

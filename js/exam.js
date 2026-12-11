@@ -175,7 +175,8 @@ window.PHYS = window.PHYS || {};
 
   /* ---------- one exam question (inputs only) ---------- */
   function renderItem(holder, q, answer, onAnswer, cleanups) {
-    holder.innerHTML = `<div class="q-prompt">${q.prompt}</div>${q.figure ? '<div class="q-figure"></div>' : ""}<div class="exam-answer"></div>`;
+    const pFig = !q.figure && window.PHYS_FIGURES ? window.PHYS_FIGURES.question(q) : "";
+    holder.innerHTML = `<div class="q-prompt">${q.prompt}</div>${q.figure ? '<div class="q-figure"></div>' : (pFig ? `<div class="ex-figure">${pFig}</div>` : "")}<div class="exam-answer"></div>`;
     const box = holder.querySelector(".exam-answer");
     if (q.figure) cleanups.push(PHYS.mountFigure(holder.querySelector(".q-figure"), q.figure).destroy);
     const numInput = (val, unit, label) => `<div class="q-answer">${label ? `<div class="part-prompt">${label}</div>` : ""}

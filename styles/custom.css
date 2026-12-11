@@ -1107,6 +1107,12 @@ body.in-workspace main { max-width: none; padding: 0; }
   border-radius: var(--radius-sm); border: 1.5px dashed var(--line); background: var(--paper);
 }
 .ex-svg { width: min(300px, 100%); height: auto; max-height: 155px; color: var(--ink); direction: ltr; }
+.stage-figure {
+  margin: 18px 0 8px; padding: 14px 12px; border-radius: 14px;
+  background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .14);
+  display: flex; justify-content: center; align-items: center;
+}
+.stage-svg { width: min(410px, 100%); height: auto; display: block; direction: ltr; }
 
 
 /* ===================== Feedback FAB, Topbar CTA & Area-Aware Banner ===================== */

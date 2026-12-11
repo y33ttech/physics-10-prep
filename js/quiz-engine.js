@@ -222,6 +222,7 @@ PHYS.fmtNum = function (n) {
         ${solvedBefore ? '<span class="solved-mark">✓ נפתרה בעבר</span>' : ""}
       </div>
       <div class="q-prompt">${q.prompt}</div>
+      ${window.PHYS_FIGURES && window.PHYS_FIGURES.question(q) ? `<div class="ex-figure">${window.PHYS_FIGURES.question(q)}</div>` : ""}
       <div class="q-body"></div>
       <div class="feedback" aria-live="polite"></div>
       <div class="q-actions">

@@ -127,10 +127,12 @@ window.PHYS = window.PHYS || {};
         return;
       }
       if (j === null) {
+        const fig = window.PHYS_FIGURES && window.PHYS_FIGURES.lessons && window.PHYS_FIGURES.lessons[lesson.id];
         stage.innerHTML = `<div class="stage-board">
           <div class="board-kicker">${PHYS.icon("flag")} הבעיה</div>
           <div class="board-text">${lesson.hook}</div>
-          <div class="board-note">נחשו לפני שתראו – הסימולציה תופיע כאן.</div>
+          ${fig ? `<div class="stage-figure">${fig}</div>` : ""}
+          <div class="board-note">נחשו בצד ימין לפני שתראו – הסימולציה תופיע כאן בשלב הבא.</div>
         </div>`;
         PHYS.renderMath(stage);
         return;
