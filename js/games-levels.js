@@ -701,7 +701,7 @@ window.PHYS = window.PHYS || {};
       if (prob.mode === "numeric") {
         const form = root.querySelector("#gg-form");
         const inp = root.querySelector("#gg-inp");
-        if (inp) inp.focus();
+        if (inp && (!window.matchMedia || !window.matchMedia("(pointer: coarse)").matches)) inp.focus();
         form.addEventListener("submit", (e) => {
           e.preventDefault();
           if (solvedThis) { nextProblem(); return; }

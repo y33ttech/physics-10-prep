@@ -670,7 +670,7 @@ window.PHYS = window.PHYS || {};
       if (prob.mode === "numeric") {
         const form = root.querySelector("#cg-form");
         const inp = root.querySelector("#cg-inp");
-        if (inp) inp.focus();
+        if (inp && (!window.matchMedia || !window.matchMedia("(pointer: coarse)").matches)) inp.focus();
         form.addEventListener("submit", (e) => {
           e.preventDefault();
           if (solvedThis) { nextProblem(); return; }

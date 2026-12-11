@@ -592,26 +592,24 @@
   window.addEventListener("hashchange", route);
   route();
 
-  /* ---------- Global Mobile-Friendly Math Symbol Keybar (−, ., /) ----------
-     iOS & Android numeric keyboards often omit '-', '.' or '/'.
+  /* ---------- Global Mobile-Friendly Math Symbol Chips (−, ., /) + Smart Scroll ----------
+     iOS & Android keyboards can hide '-', '.' or '/'.
      Whenever any .num-input or .tri-inp is focused:
-       1. Hides the floating feedback FAB (body.input-focused) so it never blocks buttons.
-       2. Shows a 1-tap inline math keybar (± minus, ., /, ⌫) right below the input
-          using pointerdown/mousedown preventDefault() so it never closes the phone keyboard.
-  --------------------------------------------------------------------------- */
+       1. Hides the floating feedback FAB (body.input-focused) so it never covers buttons.
+       2. Shows sleek minimal inline symbol chips (±, ., /) without losing focus or closing the keyboard.
+       3. Smoothly centers the question card + input inside the visible viewport above the keyboard!
+  ----------------------------------------------------------------------------------------- */
   (function initMathKeybar() {
     let activeInp = null;
     const bar = document.createElement("div");
     bar.className = "math-sym-bar";
     bar.setAttribute("role", "toolbar");
-    bar.setAttribute("aria-label", "מקשי מתמטיקה מהירים");
+    bar.setAttribute("aria-label", "סימני מתמטיקה מהירים");
     bar.hidden = true;
     bar.innerHTML = `
-      <span class="msym-label">מקשי מתמטיקה:</span>
       <button type="button" class="msym-btn msym-sign" data-mk="sign" title="הוסף או בטל מינוס (−)">± מינוס</button>
       <button type="button" class="msym-btn" data-mk="." title="נקודה עשרונית">.</button>
       <button type="button" class="msym-btn" data-mk="/" title="קו שבר (למשל 1/2)">/ שבר</button>
-      <button type="button" class="msym-btn msym-bk" data-mk="bk" title="מחיקה" aria-label="מחיקת תו">⌫</button>
     `;
 
     function applyKey(key) {
@@ -631,16 +629,7 @@
           const pos = start + 1;
           try { el.setSelectionRange(pos, pos); } catch (e) {}
         }
-      } else if (key === "bk") {
-        if (start !== end) {
-          el.value = v.slice(0, start) + v.slice(end);
-          try { el.setSelectionRange(start, start); } catch (e) {}
-        } else if (start > 0) {
-          el.value = v.slice(0, start - 1) + v.slice(end);
-          try { el.setSelectionRange(start - 1, start - 1); } catch (e) {}
-        }
       } else {
-        // Insert '.' or '/' at caret (avoid duplicate '/' or double '..')
         if (key === "/" && v.includes("/")) return;
         const seg = v.slice(0, start).split("/").pop();
         if (key === "." && seg.includes(".")) return;
@@ -651,14 +640,47 @@
       el.dispatchEvent(new Event("input", { bubbles: true }));
     }
 
-    const onPress = (e) => {
+    bar.addEventListener("pointerdown", (e) => {
       const btn = e.target.closest("[data-mk]");
       if (!btn) return;
-      e.preventDefault(); // Keep focus & mobile keyboard open!
+      e.preventDefault();
       applyKey(btn.dataset.mk);
-    };
-    bar.addEventListener("pointerdown", onPress);
+    });
     bar.addEventListener("mousedown", (e) => { if (e.target.closest("[data-mk]")) e.preventDefault(); });
+
+    function centerQuestionFor(inp) {
+      if (!inp || !document.contains(inp)) return;
+      // Only auto-recenter on smaller / touch screens where virtual keyboard shrinks viewport
+      const isCompact = window.innerWidth <= 820 || (window.visualViewport && window.visualViewport.height < window.innerHeight - 100);
+      if (!isCompact) return;
+      const card =
+        inp.closest(".tri-stage") ||
+        inp.closest(".slope-game-stage") ||
+        inp.closest(".calc-game-stage") ||
+        inp.closest(".q-card") ||
+        inp.closest(".exam-q");
+      if (!card) return;
+      const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+      const topbarH = document.body.classList.contains("input-focused") && window.innerWidth <= 640 ? 8 : (topbar ? topbar.offsetHeight + 8 : 64);
+      const cardRect = card.getBoundingClientRect();
+      const inpRect = inp.getBoundingClientRect();
+      // Target: keep the question top visible AND the input + keybar comfortably above the keyboard
+      const spanTop = cardRect.top + window.scrollY;
+      const spanBot = Math.max(inpRect.bottom + 56, bar.hidden ? 0 : bar.getBoundingClientRect().bottom + 14) + window.scrollY;
+      const spanH = spanBot - spanTop;
+      const availH = Math.max(180, vh - topbarH);
+      let targetY;
+      if (spanH <= availH) {
+        // Center the whole question + input nicely inside the visible area above the keyboard
+        targetY = spanTop - topbarH - (availH - spanH) / 2;
+      } else {
+        // Keep the top of the question aligned at the top, unless the input would drop below the keyboard
+        const maxTopY = spanBot - vh + 12;
+        const cardTopY = spanTop - topbarH;
+        targetY = Math.max(cardTopY, maxTopY);
+      }
+      window.scrollTo({ top: Math.max(0, targetY), behavior: "smooth" });
+    }
 
     function placeBarFor(inp) {
       activeInp = inp;
@@ -667,7 +689,6 @@
       bar.querySelector('[data-mk="/"]').hidden = isIntOnly;
       bar.hidden = false;
 
-      // Place cleanly in-flow right below the input row/container so mobile keyboards never cover it
       const anchor =
         inp.closest(".tri-brackets") ||
         inp.closest(".sg-input-row") ||
@@ -677,6 +698,19 @@
       if (anchor && anchor.parentNode) {
         if (bar.previousSibling !== anchor) anchor.parentNode.insertBefore(bar, anchor.nextSibling);
       }
+      setTimeout(() => centerQuestionFor(inp), 120);
+      setTimeout(() => centerQuestionFor(inp), 340);
+    }
+
+    if (window.visualViewport) {
+      let lastVh = window.visualViewport.height;
+      window.visualViewport.addEventListener("resize", () => {
+        const curVh = window.visualViewport.height;
+        if (activeInp && curVh < lastVh - 60) {
+          setTimeout(() => centerQuestionFor(activeInp), 60);
+        }
+        lastVh = curVh;
+      });
     }
 
     document.addEventListener("focusin", (e) => {

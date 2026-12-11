@@ -231,7 +231,7 @@ window.PHYS = window.PHYS || {};
       const inp = root.querySelector("#sg-inp");
       const fb = root.querySelector("#sg-fb");
       const holder = root.querySelector("#sg-graph-holder");
-      inp.focus();
+      if (!window.matchMedia || !window.matchMedia("(pointer: coarse)").matches) inp.focus();
 
       root.querySelectorAll("[data-slv]").forEach((btn) => {
         btn.addEventListener("click", () => {

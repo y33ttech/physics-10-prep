@@ -221,7 +221,7 @@ window.PHYS = window.PHYS || {};
       const qInp = root.querySelector("#tri-q");
       const fb = root.querySelector("#tri-fb");
       const pairsBox = root.querySelector("#tri-pairs");
-      pInp.focus();
+      if (!window.matchMedia || !window.matchMedia("(pointer: coarse)").matches) pInp.focus();
 
       // Level switcher
       root.querySelectorAll("[data-tlv]").forEach((btn) => {
