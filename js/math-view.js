@@ -383,7 +383,10 @@ window.PHYS = window.PHYS || {};
         </div>
       </section>
 
-      <!-- 3. WHY IT WORKS + STEP-BY-STEP BREAKDOWN -->
+      <!-- 3. INTERACTIVE LAB WIDGET (when topic has one) -->
+      ${topic.widget ? `<section class="topic-section" id="topic-widget"><div data-math-widget></div></section>` : ""}
+
+      <!-- 4. WHY IT WORKS + STEP-BY-STEP BREAKDOWN -->
       <section class="topic-section">
         <div class="section-head"><h2>${I()("book")} למה זה עובד ככה?</h2></div>
         <div class="why-grid">
@@ -482,11 +485,36 @@ window.PHYS = window.PHYS || {};
       });
     });
 
+    // Mount interactive math widget if defined
+    let widgetHandle = null;
+    if (topic.widget === "shape-rotator" && PHYS.createShapeRotator) {
+      const wRoot = root.querySelector("[data-math-widget]");
+      if (wRoot) widgetHandle = PHYS.createShapeRotator(wRoot, { initialShape: "circle", initialAngle: 0 });
+    }
+
     // Render progressive exercises
     const exHolder = root.querySelector("[data-math-exercises]");
     topic.exercises.forEach((ex, i) => exHolder.appendChild(buildExerciseCard(ex, i, topic.exercises.length)));
 
+    // If this is g1-shapes, add a handy button inside exercise 1 to see square at 45° live!
+    if (topic.id === "g1-shapes" && widgetHandle) {
+      const firstExTools = exHolder.querySelector(".q-tools");
+      if (firstExTools) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn btn-sm";
+        btn.innerHTML = `${I()("eye")} ראו ריבוע מסובב ב-45° במעבדה`;
+        btn.addEventListener("click", () => {
+          widgetHandle.setShape("square", 45);
+          const wSec = root.querySelector("#topic-widget");
+          if (wSec) wSec.scrollIntoView({ behavior: "smooth", block: "center" });
+        });
+        firstExTools.prepend(btn);
+      }
+    }
+
     PHYS.renderMath(root);
+    return widgetHandle;
   }
 
   PHYS.mathView = {

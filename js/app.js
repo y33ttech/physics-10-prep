@@ -546,7 +546,7 @@
     else if (exam && sub && sub.startsWith("report-")) active.push(PHYS.renderExamReport(view, +sub.slice(7) || 0));
     else if (exam) active.push(PHYS.renderExamHome(view));
     else if (isPhysicsHome) renderPhysicsHome();
-    else if (isMath && PHYS.mathView) PHYS.mathView.render(view, sub);
+    else if (isMath && PHYS.mathView) { const h = PHYS.mathView.render(view, sub); if (h) active.push(h); }
     else if (isMistakes && PHYS.mistakesGame) PHYS.mistakesGame.render(view, sub);
     else if (isTrinomial && PHYS.trinomialGame) PHYS.trinomialGame.render(view);
     else if (m) renderModule(m);

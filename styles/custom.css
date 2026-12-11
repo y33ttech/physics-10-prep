@@ -1058,3 +1058,44 @@ body.in-workspace main { max-width: none; padding: 0; }
   .subject-card { padding: 20px; }
   .tabs a.tab-switch { margin-inline-start: 0; }
 }
+
+
+/* ===================== Interactive Shape Rotation Lab ===================== */
+.shape-lab {
+  background: var(--card); border: 1.5px solid var(--ink); border-radius: 18px;
+  padding: 20px 22px; box-shadow: 0 6px 0 var(--marker), var(--shadow); max-width: 900px;
+}
+.shape-lab-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+.shape-lab-head h3 { font-family: var(--display); font-weight: 400; font-size: 1.4rem; margin: 0; }
+.shape-lab-body { display: grid; grid-template-columns: minmax(240px, 290px) minmax(0, 1fr); gap: 22px; align-items: center; }
+.shape-stage-wrap {
+  display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px;
+  border-radius: var(--radius); border: 1.5px solid var(--line);
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+.shape-svg { width: 220px; height: 220px; cursor: grab; touch-action: none; user-select: none; }
+.shape-svg:active { cursor: grabbing; }
+.shape-drag-hint { font-size: .78rem; color: var(--text-dim); text-align: center; }
+
+.shape-controls { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.shape-angle-row { display: flex; align-items: baseline; justify-content: space-between; font-size: .95rem; }
+.shape-angle-row strong { font-family: var(--mono); font-size: 1.25rem; color: var(--heading); }
+.shape-slider { width: 100%; accent-color: var(--ink); cursor: pointer; }
+.shape-props { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.sp-item {
+  display: flex; flex-direction: column; gap: 2px; padding: 8px 10px;
+  border-radius: var(--radius-sm); border: 1.5px solid var(--line); background: var(--paper);
+}
+.sp-item span { font-size: .75rem; color: var(--text-dim); }
+.sp-item strong { font-size: .92rem; }
+.shape-fact { margin: 0; font-size: .96rem; }
+
+@media (max-width: 780px) {
+  .shape-lab { padding: 16px; }
+  .shape-lab-body { grid-template-columns: 1fr; }
+  .shape-props { grid-template-columns: 1fr; }
+}
