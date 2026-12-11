@@ -16,7 +16,10 @@ PHYS.parseNumber = function (raw) {
   let s = String(raw).trim().replace(/[−–—]/g, "-").replace(/,/g, ".").replace(/\s+/g, "");
   if (!s) return NaN;
   const frac = s.match(/^(-?\d+(?:\.\d+)?)\/(-?\d+(?:\.\d+)?)$/);
-  if (frac) return parseFloat(frac[1]) / parseFloat(frac[2]);
+  if (frac) {
+    const den = parseFloat(frac[2]);
+    return den === 0 ? NaN : parseFloat(frac[1]) / den;
+  }
   return /^-?(\d+\.?\d*|\.\d+)(e-?\d+)?$/i.test(s) ? parseFloat(s) : NaN;
 };
 PHYS.fmtNum = function (n) {
@@ -34,7 +37,7 @@ PHYS.fmtNum = function (n) {
   function numericInput(spec, uidStr) {
     return `<div class="q-answer">
       <label class="sr-only" for="in-${uidStr}">תשובה</label>
-      <input class="num-input" id="in-${uidStr}" type="text" inputmode="decimal" autocomplete="off" dir="ltr" placeholder="?">
+      <input class="num-input" id="in-${uidStr}" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" dir="ltr" placeholder="?">
       ${spec.unit ? `<span class="unit">${spec.unit}</span>` : ""}
       <button type="button" class="btn btn-primary" data-act="check">בדיקה</button>
     </div>`;
@@ -126,8 +129,8 @@ PHYS.fmtNum = function (n) {
   function mountVectorPad(holder, q, onInput, init) {
     holder.innerHTML = `<div class="canvas-wrap"><canvas aria-label="לוח לבניית וקטור"></canvas></div>
       <div class="vec-inputs">
-        <label>R<sub>x</sub> <input class="num-input sm" data-c="x" type="text" inputmode="decimal" dir="ltr" value="0"></label>
-        <label>R<sub>y</sub> <input class="num-input sm" data-c="y" type="text" inputmode="decimal" dir="ltr" value="0"></label>
+        <label>R<sub>x</sub> <input class="num-input sm" data-c="x" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" dir="ltr" value="0"></label>
+        <label>R<sub>y</sub> <input class="num-input sm" data-c="y" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" dir="ltr" value="0"></label>
       </div>`;
     const canvas = holder.querySelector("canvas");
     canvas.style.touchAction = "none";

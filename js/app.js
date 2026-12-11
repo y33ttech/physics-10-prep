@@ -591,4 +591,119 @@
   }
   window.addEventListener("hashchange", route);
   route();
+
+  /* ---------- Global Mobile-Friendly Math Symbol Keybar (−, ., /) ----------
+     iOS & Android numeric keyboards often omit '-', '.' or '/'.
+     Whenever any .num-input or .tri-inp is focused:
+       1. Hides the floating feedback FAB (body.input-focused) so it never blocks buttons.
+       2. Shows a 1-tap inline math keybar (± minus, ., /, ⌫) right below the input
+          using pointerdown/mousedown preventDefault() so it never closes the phone keyboard.
+  --------------------------------------------------------------------------- */
+  (function initMathKeybar() {
+    let activeInp = null;
+    const bar = document.createElement("div");
+    bar.className = "math-sym-bar";
+    bar.setAttribute("role", "toolbar");
+    bar.setAttribute("aria-label", "מקשי מתמטיקה מהירים");
+    bar.hidden = true;
+    bar.innerHTML = `
+      <span class="msym-label">מקשי מתמטיקה:</span>
+      <button type="button" class="msym-btn msym-sign" data-mk="sign" title="הוסף או בטל מינוס (−)">± מינוס</button>
+      <button type="button" class="msym-btn" data-mk="." title="נקודה עשרונית">.</button>
+      <button type="button" class="msym-btn" data-mk="/" title="קו שבר (למשל 1/2)">/ שבר</button>
+      <button type="button" class="msym-btn msym-bk" data-mk="bk" title="מחיקה" aria-label="מחיקת תו">⌫</button>
+    `;
+
+    function applyKey(key) {
+      if (!activeInp || !document.contains(activeInp)) return;
+      const el = activeInp;
+      const v = el.value || "";
+      const start = typeof el.selectionStart === "number" ? el.selectionStart : v.length;
+      const end = typeof el.selectionEnd === "number" ? el.selectionEnd : v.length;
+
+      if (key === "sign") {
+        if (v.startsWith("-") || v.startsWith("−")) {
+          el.value = v.slice(1);
+          const pos = Math.max(0, start - 1);
+          try { el.setSelectionRange(pos, pos); } catch (e) {}
+        } else {
+          el.value = "-" + v;
+          const pos = start + 1;
+          try { el.setSelectionRange(pos, pos); } catch (e) {}
+        }
+      } else if (key === "bk") {
+        if (start !== end) {
+          el.value = v.slice(0, start) + v.slice(end);
+          try { el.setSelectionRange(start, start); } catch (e) {}
+        } else if (start > 0) {
+          el.value = v.slice(0, start - 1) + v.slice(end);
+          try { el.setSelectionRange(start - 1, start - 1); } catch (e) {}
+        }
+      } else {
+        // Insert '.' or '/' at caret (avoid duplicate '/' or double '..')
+        if (key === "/" && v.includes("/")) return;
+        const seg = v.slice(0, start).split("/").pop();
+        if (key === "." && seg.includes(".")) return;
+        el.value = v.slice(0, start) + key + v.slice(end);
+        const pos = start + key.length;
+        try { el.setSelectionRange(pos, pos); } catch (e) {}
+      }
+      el.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+
+    const onPress = (e) => {
+      const btn = e.target.closest("[data-mk]");
+      if (!btn) return;
+      e.preventDefault(); // Keep focus & mobile keyboard open!
+      applyKey(btn.dataset.mk);
+    };
+    bar.addEventListener("pointerdown", onPress);
+    bar.addEventListener("mousedown", (e) => { if (e.target.closest("[data-mk]")) e.preventDefault(); });
+
+    function placeBarFor(inp) {
+      activeInp = inp;
+      const isIntOnly = inp.classList.contains("tri-inp");
+      bar.querySelector('[data-mk="."]').hidden = isIntOnly;
+      bar.querySelector('[data-mk="/"]').hidden = isIntOnly;
+      bar.hidden = false;
+
+      // Place cleanly in-flow right below the input row/container so mobile keyboards never cover it
+      const anchor =
+        inp.closest(".tri-brackets") ||
+        inp.closest(".sg-input-row") ||
+        inp.closest(".q-answer") ||
+        inp.closest(".num-form") ||
+        inp.parentElement;
+      if (anchor && anchor.parentNode) {
+        if (bar.previousSibling !== anchor) anchor.parentNode.insertBefore(bar, anchor.nextSibling);
+      }
+    }
+
+    document.addEventListener("focusin", (e) => {
+      const t = e.target;
+      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA")) {
+        document.body.classList.add("input-focused");
+      }
+      if (t && t.matches && t.matches("input.num-input, input.tri-inp")) {
+        placeBarFor(t);
+      }
+    });
+
+    document.addEventListener("focusout", () => {
+      setTimeout(() => {
+        const ae = document.activeElement;
+        const inField = ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA");
+        document.body.classList.toggle("input-focused", !!inField);
+        if (!ae || !ae.matches || !ae.matches("input.num-input, input.tri-inp")) {
+          bar.hidden = true;
+          activeInp = null;
+        }
+      }, 60);
+    });
+
+    if (document.activeElement && document.activeElement.matches && document.activeElement.matches("input.num-input, input.tri-inp")) {
+      document.body.classList.add("input-focused");
+      placeBarFor(document.activeElement);
+    }
+  })();
 })();

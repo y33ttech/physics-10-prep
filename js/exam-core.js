@@ -17,7 +17,10 @@ window.PHYS = window.PHYS || {};
     let s = String(raw).trim().replace(/[−–—]/g, "-").replace(/,/g, ".").replace(/\s+/g, "");
     if (!s) return NaN;
     const frac = s.match(/^(-?\d+(?:\.\d+)?)\/(-?\d+(?:\.\d+)?)$/);
-    if (frac) return parseFloat(frac[1]) / parseFloat(frac[2]);
+    if (frac) {
+      const den = parseFloat(frac[2]);
+      return den === 0 ? NaN : parseFloat(frac[1]) / den;
+    }
     return /^-?(\d+\.?\d*|\.\d+)(e-?\d+)?$/i.test(s) ? parseFloat(s) : NaN;
   };
 

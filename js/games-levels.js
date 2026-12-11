@@ -630,7 +630,7 @@ window.PHYS = window.PHYS || {};
             <form id="gg-form" class="sg-form" autocomplete="off">
               <label class="sg-input-row">
                 <span>התשובה שלך:</span>
-                <input type="text" inputmode="decimal" id="gg-inp" class="num-input ltr" placeholder="הקלידו מספר..." aria-label="תשובה מספרית">
+                <input type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" id="gg-inp" class="num-input ltr" placeholder="-2, 0.5, 1/2" aria-label="תשובה מספרית">
                 <button type="submit" class="btn btn-primary">${I()("check")} בדיקה</button>
               </label>
             </form>
@@ -705,11 +705,10 @@ window.PHYS = window.PHYS || {};
         form.addEventListener("submit", (e) => {
           e.preventDefault();
           if (solvedThis) { nextProblem(); return; }
-          const raw = inp.value.trim().replace("−", "-").replace(",", ".");
-          const val = Number(raw);
-          if (!raw || !isFinite(val)) {
+          const val = PHYS.parseNumber ? PHYS.parseNumber(inp.value) : Number(inp.value.trim().replace("−", "-").replace(",", "."));
+          if (!isFinite(val)) {
             fb.className = "feedback no";
-            fb.textContent = "הקלידו מספר תקין.";
+            fb.textContent = "הקלידו מספר או שבר תקין (למשל 5, -3 או 1/2).";
             return;
           }
           if (Math.abs(val - prob.answer) <= 0.05) onCorrect();

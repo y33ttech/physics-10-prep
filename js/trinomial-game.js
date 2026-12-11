@@ -184,9 +184,9 @@ window.PHYS = window.PHYS || {};
             <div class="tri-brackets ltr" aria-label="הזנת שני המספרים">
               ${prob.a !== 1 ? `<span class="tri-lead">${prob.a}</span>` : ""}
               <span class="tri-par">(x +</span>
-              <input type="text" inputmode="numeric" id="tri-p" class="tri-inp" placeholder="?" aria-label="מספר ראשון">
+              <input type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" dir="ltr" id="tri-p" class="tri-inp" placeholder="?" aria-label="מספר ראשון">
               <span class="tri-par">)(x +</span>
-              <input type="text" inputmode="numeric" id="tri-q" class="tri-inp" placeholder="?" aria-label="מספר שני">
+              <input type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" dir="ltr" id="tri-q" class="tri-inp" placeholder="?" aria-label="מספר שני">
               <span class="tri-par">)</span>
             </div>
             <p class="muted small" style="margin:6px 0 12px;text-align:center">למספר שלילי הקלידו מינוס (למשל <code>-2</code>). הסדר בין שתי התיבות לא משנה!</p>

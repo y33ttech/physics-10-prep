@@ -306,7 +306,7 @@ window.PHYS = window.PHYS || {};
       });
     } else {
       body.innerHTML = `<form class="num-form">
-        <input type="text" inputmode="decimal" class="num-input ltr" placeholder="הקלידו מספר..." aria-label="תשובה מספרית">
+        <input type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="num-input ltr" placeholder="-2, 0.5, 1/2" aria-label="תשובה מספרית">
         ${ex.unit ? `<span class="unit-tag">${ex.unit}</span>` : ""}
         <button type="submit" class="btn btn-primary btn-sm">${I()("check")} בדיקה</button>
       </form>`;
@@ -314,11 +314,10 @@ window.PHYS = window.PHYS || {};
       const inp = body.querySelector("input");
       form.addEventListener("submit", (e) => {
         e.preventDefault();
-        const raw = inp.value.trim().replace("−", "-").replace(",", ".");
-        const val = Number(raw);
-        if (!raw || !isFinite(val)) {
+        const val = PHYS.parseNumber ? PHYS.parseNumber(inp.value) : Number(inp.value.trim().replace("−", "-").replace(",", "."));
+        if (!isFinite(val)) {
           fb.className = "feedback no";
-          fb.textContent = "הקלידו מספר תקין (למשל 5 או -2 או 1.5).";
+          fb.textContent = "הקלידו מספר או שבר תקין (למשל 5, -2, 1.5 או -1/2).";
           return;
         }
         const tol = ex.tolerance || 0.01;

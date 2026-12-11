@@ -212,7 +212,7 @@ window.PHYS = window.PHYS || {};
               <form id="sg-form" class="sg-form" autocomplete="off">
                 <label class="sg-input-row">
                   <span>מה השיפוע $m$?</span>
-                  <input type="text" id="sg-inp" class="num-input ltr" placeholder="2, -1/2, 0.5" aria-label="ערך השיפוע">
+                  <input type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" id="sg-inp" class="num-input ltr" placeholder="2, -1/2, 0.5" aria-label="ערך השיפוע">
                 </label>
                 <div class="btn-row">
                   <button type="submit" class="btn btn-primary" id="sg-check">${I()("check")} בדיקה</button>

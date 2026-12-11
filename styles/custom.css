@@ -1366,3 +1366,35 @@ body.in-workspace .fb-banner { display: none; }
   .calc-game-stage { padding: 18px 16px; }
   .calc-mcq { grid-template-columns: 1fr; }
 }
+
+
+/* ===================== Mobile Math Quick-Key Bar (−, ., /) ===================== */
+body.input-focused .feedback-fab-wrap {
+  opacity: 0; pointer-events: none; transform: translateY(14px);
+}
+.feedback-fab-wrap { transition: opacity .15s, transform .15s; }
+
+.math-sym-bar {
+  display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center;
+  gap: 8px; margin: 10px auto 6px; padding: 8px 12px;
+  border-radius: 12px; border: 1.5px solid var(--ink);
+  background: color-mix(in srgb, var(--marker) 22%, var(--card));
+  box-shadow: 0 3px 0 var(--marker);
+  max-width: 100%;
+}
+.math-sym-bar[hidden] { display: none; }
+.msym-label { font-size: .8rem; font-weight: 600; color: var(--text-dim); margin-inline-end: 2px; }
+.msym-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 44px; min-height: 38px; padding: 6px 12px;
+  border-radius: 9px; border: 1.5px solid var(--ink); background: var(--card);
+  color: var(--heading); font-family: var(--mono); font-weight: 700; font-size: 1rem;
+  cursor: pointer; touch-action: manipulation; user-select: none;
+  box-shadow: 0 2px 0 var(--line);
+  transition: transform .08s, background .1s;
+}
+.msym-btn:hover { background: var(--paper); }
+.msym-btn:active { transform: translateY(1px); box-shadow: none; }
+.msym-btn.msym-sign { background: var(--ink); color: var(--accent-ink); }
+.msym-btn.msym-bk { color: var(--bad); }
+.tri-form .math-sym-bar { display: flex; width: fit-content; }

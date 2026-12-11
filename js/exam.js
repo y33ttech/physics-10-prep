@@ -179,7 +179,7 @@ window.PHYS = window.PHYS || {};
     const box = holder.querySelector(".exam-answer");
     if (q.figure) cleanups.push(PHYS.mountFigure(holder.querySelector(".q-figure"), q.figure).destroy);
     const numInput = (val, unit, label) => `<div class="q-answer">${label ? `<div class="part-prompt">${label}</div>` : ""}
-        <input class="num-input" type="text" inputmode="decimal" autocomplete="off" dir="ltr" placeholder="?" value="${val == null ? "" : String(val).replace(/"/g, "")}">
+        <input class="num-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" dir="ltr" placeholder="?" value="${val == null ? "" : String(val).replace(/"/g, "")}">
         ${unit ? `<span class="unit">${unit}</span>` : ""}</div>`;
     if (q.type === "mcq") {
       box.innerHTML = `<div class="mcq">${q.options.map((o, i) => `<button type="button" data-opt="${i}" aria-pressed="${answer === i}" class="${answer === i ? "sel-pending" : ""}"><span class="opt-letter">${letters[i]}.</span><span>${o}</span></button>`).join("")}</div>`;
