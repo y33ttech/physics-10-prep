@@ -65,6 +65,10 @@ window.PHYS = window.PHYS || {};
       return { subject: "מתמטיקה · פיצוח טרינום", area: "מיני-משחק: פיצוח טרינום", shortArea: "פיצוח טרינום" };
     }
 
+    if (modId === "slope") {
+      return { subject: "מתמטיקה · מציאת שיפועים", area: "מיני-משחק: מציאת שיפועים", shortArea: "מציאת שיפועים" };
+    }
+
     if (modId === "physics") {
       return { subject: "פיזיקה י'", area: "פיזיקה י' · מסך ראשי", shortArea: "פיזיקה י'" };
     }

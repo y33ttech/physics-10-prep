@@ -46,10 +46,11 @@
       mainTabs.innerHTML = `
         <a href="#home" data-route="home" class="tab-back">${I("arrow-right")} בית</a>
         <span class="tab-sep" aria-hidden="true"></span>
-        <a href="#math" data-route="math" class="tab-math">מתמטיקה א'–י'</a>
+        <a href="#math" data-route="math" class="tab-math">מתמטיקה</a>
         <a href="#mistakes" data-route="mistakes" class="tab-mistakes">אתר את הטעות</a>
-        <a href="#trinomial" data-route="trinomial" class="tab-tri">פיצוח טרינום</a>
-        <a href="#physics" data-route="physics" class="tab-switch">מעבר לפיזיקה</a>`;
+        <a href="#trinomial" data-route="trinomial" class="tab-tri">טרינום</a>
+        <a href="#slope" data-route="slope" class="tab-slope">שיפועים</a>
+        <a href="#physics" data-route="physics" class="tab-switch">לפיזיקה</a>`;
     } else {
       mainTabs.innerHTML = `
         <a href="#home" data-route="home">בית</a>
@@ -76,7 +77,7 @@
     if (currentRealm === "math") {
       const ms = PHYS.mathView ? PHYS.mathView.summary() : { done: 0, total: 0 };
       const mg = PHYS.mistakesGame ? PHYS.mistakesGame.summary() : { solved: 0, total: 0 };
-      label.textContent = `תרגילי מתמטיקה ${ms.done}/${ms.total} · תיקי טעויות ${mg.solved}/${mg.total}`;
+      label.textContent = `תרגילים ${ms.done}/${ms.total} · טעויות ${mg.solved}/${mg.total}`;
       const p = ms.total ? Math.round((ms.done / ms.total) * 100) : 0;
       fill.style.width = p + "%";
       bar.setAttribute("aria-valuenow", String(p));
@@ -99,6 +100,7 @@
     if (PHYS.mathView) PHYS.mathView.reset();
     if (PHYS.mistakesGame) PHYS.mistakesGame.reset();
     if (PHYS.trinomialGame) PHYS.trinomialGame.reset();
+    if (PHYS.slopeGame) PHYS.slopeGame.reset();
     route();
   });
 
@@ -281,6 +283,7 @@
     const ms = PHYS.mathView ? PHYS.mathView.summary() : { done: 0, total: 0, topics: 0, grades: 10 };
     const mg = PHYS.mistakesGame ? PHYS.mistakesGame.summary() : { solved: 0, total: 0 };
     const tg = PHYS.trinomialGame ? PHYS.trinomialGame.summary() : { solved: 0 };
+    const sg = PHYS.slopeGame ? PHYS.slopeGame.summary() : { solved: 0 };
     const physDone = PHYS.mastery.lessonsDone(), physTotal = PHYS.lessons.length;
 
     view.innerHTML = `
@@ -332,6 +335,7 @@
         <span class="qg-label">${I("spark")} בא לך תרגול קצר ומהיר?</span>
         <a class="qg-pill" href="#mistakes">${I("eye")} אתר את הטעות! <small>(${mg.solved}/${mg.total})</small></a>
         <a class="qg-pill" href="#trinomial">${I("target")} פיצוח טרינום! <small>(${tg.solved} פוצחו)</small></a>
+        <a class="qg-pill" href="#slope">${I("chart")} מציאת שיפועים! <small>(${sg.solved} פוצחו)</small></a>
         <a class="qg-pill" href="#exam">${I("pencil")} מבחן בפיזיקה</a>
       </section>`;
     PHYS.renderMath(view);
@@ -538,7 +542,8 @@
     const isMath = modId === "math";
     const isMistakes = modId === "mistakes";
     const isTrinomial = modId === "trinomial";
-    const realm = (isPhysicsHome || m || exam) ? "physics" : (isMath || isMistakes || isTrinomial) ? "math" : "home";
+    const isSlope = modId === "slope";
+    const realm = (isPhysicsHome || m || exam) ? "physics" : (isMath || isMistakes || isTrinomial || isSlope) ? "math" : "home";
     document.body.classList.toggle("in-workspace", !!lesson || examRun);
     view.classList.remove("view-enter");
     if (lesson) { view.innerHTML = ""; active.push(PHYS.renderLesson(view, lesson)); }
@@ -549,6 +554,7 @@
     else if (isMath && PHYS.mathView) { const h = PHYS.mathView.render(view, sub); if (h) active.push(h); }
     else if (isMistakes && PHYS.mistakesGame) PHYS.mistakesGame.render(view, sub);
     else if (isTrinomial && PHYS.trinomialGame) PHYS.trinomialGame.render(view);
+    else if (isSlope && PHYS.slopeGame) PHYS.slopeGame.render(view);
     else if (m) renderModule(m);
     else renderHome();
     void view.offsetWidth; view.classList.add("view-enter");
@@ -557,6 +563,7 @@
       : isMath ? "math"
       : isMistakes ? "mistakes"
       : isTrinomial ? "trinomial"
+      : isSlope ? "slope"
       : m ? m.id : "home";
     renderTopbar(realm, activeRoute);
     const prefix = lesson ? lesson.title + " · "
@@ -565,6 +572,7 @@
       : isMath && PHYS.mathView ? PHYS.mathView.titleFor(sub) + " · "
       : isMistakes ? "אתר את הטעות · "
       : isTrinomial ? "פיצוח טרינום · "
+      : isSlope ? "מציאת שיפועים · "
       : m ? m.short + " · " : "";
     document.title = prefix + "בגרויות אונליין";
     if (m && !lesson && sub && sub.startsWith("practice-")) {

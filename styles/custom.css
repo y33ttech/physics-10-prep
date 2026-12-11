@@ -1186,3 +1186,72 @@ body.in-workspace .fb-banner { display: none; }
   .fab-copy strong { font-size: .84rem; }
   .fab-copy small { max-width: 175px; }
 }
+
+
+/* ===================== Interactive Slope Explorer & Slope Finder Game ===================== */
+.tabs a.tab-slope { color: var(--acc); font-weight: 600; }
+
+.slope-lab {
+  background: var(--card); border: 1.5px solid var(--ink); border-radius: 18px;
+  padding: 20px 22px; box-shadow: 0 6px 0 var(--marker), var(--shadow); max-width: 960px;
+}
+.slope-lab-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+.slope-lab-head h3 { font-family: var(--display); font-weight: 400; font-size: 1.4rem; margin: 0; }
+.slope-presets { display: flex; flex-wrap: wrap; gap: 6px; }
+.slope-lab-body { display: grid; grid-template-columns: minmax(280px, 370px) minmax(0, 1fr); gap: 22px; align-items: start; }
+
+.slope-svg-wrap {
+  display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px;
+  border-radius: var(--radius); border: 1.5px solid var(--line); background: var(--paper);
+}
+.slope-svg {
+  width: 100%; max-width: 350px; height: auto; display: block;
+  direction: ltr; touch-action: none; user-select: none;
+}
+.slope-svg text {
+  paint-order: stroke; stroke: var(--paper); stroke-width: 3.5px; stroke-linejoin: round;
+}
+.slope-svg .sl-pt:active { cursor: grabbing; }
+
+.slope-info { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.slope-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.sm-box {
+  display: flex; flex-direction: column; gap: 4px; padding: 10px 12px;
+  border-radius: var(--radius-sm); border: 1.5px solid var(--line); background: var(--paper);
+  text-align: center;
+}
+.sm-box span { font-size: .82rem; color: var(--text-dim); }
+.sm-box strong { font-family: var(--mono); font-size: 1.35rem; color: var(--heading); }
+.sm-box.sm-dx { border-top: 3px solid var(--vel); }
+.sm-box.sm-dx strong { color: var(--vel); }
+.sm-box.sm-dy { border-top: 3px solid var(--acc); }
+.sm-box.sm-dy strong { color: var(--acc); }
+.sm-box.sm-m { border-top: 3px solid var(--ink); background: color-mix(in srgb, var(--marker) 24%, var(--card)); }
+
+.slope-formula-box {
+  padding: 10px 14px; border-radius: var(--radius-sm); border: 1.5px solid var(--line);
+  background: var(--paper); overflow-x: auto; text-align: center;
+}
+.slope-formula-box .katex-display { margin: .25em 0; }
+.slope-meaning { margin: 0; font-size: .96rem; }
+.slope-cta { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.slope-game-stage {
+  background: var(--card); border: 1.5px solid var(--ink); border-radius: 18px;
+  padding: 22px 24px; box-shadow: 0 6px 0 var(--marker), var(--shadow); max-width: 920px;
+}
+.slope-game-grid { display: grid; grid-template-columns: minmax(280px, 370px) minmax(0, 1fr); gap: 24px; align-items: center; }
+.slope-game-panel { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.sg-points {
+  padding: 10px 14px; border-radius: var(--radius-sm); border: 1.5px solid var(--line);
+  background: var(--paper); font-size: 1rem;
+}
+.sg-form { display: flex; flex-direction: column; gap: 12px; }
+.sg-input-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; font-weight: 600; font-size: 1.05rem; }
+.sg-input-row .num-input { width: 170px; font-size: 1.15rem; padding: 8px 12px; }
+
+@media (max-width: 820px) {
+  .slope-lab, .slope-game-stage { padding: 16px; }
+  .slope-lab-body, .slope-game-grid { grid-template-columns: 1fr; }
+  .slope-metrics { grid-template-columns: 1fr; }
+}

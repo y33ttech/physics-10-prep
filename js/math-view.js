@@ -101,6 +101,7 @@ window.PHYS = window.PHYS || {};
           <span class="stat-chip">${I()("check")} נפתרו <strong>${sum.done}/${sum.total}</strong> תרגילים</span>
           <a class="btn btn-primary btn-sm" href="#mistakes">${I()("spark")} מיני-משחק: אתר את הטעות!</a>
           <a class="btn btn-sm" href="#trinomial">${I()("target")} משחק: פיצוח טרינום!</a>
+          <a class="btn btn-sm" href="#slope">${I()("chart")} משחק: מציאת שיפועים!</a>
           <a class="btn btn-sm" href="#math/topic/g9-alg-frac">דוגמה: למה $\\frac{x-1}{1-x}=-1$?</a>
         </div>
       </section>
@@ -489,9 +490,13 @@ window.PHYS = window.PHYS || {};
 
     // Mount interactive math widget if defined
     let widgetHandle = null;
-    if (topic.widget === "shape-rotator" && PHYS.createShapeRotator) {
-      const wRoot = root.querySelector("[data-math-widget]");
-      if (wRoot) widgetHandle = PHYS.createShapeRotator(wRoot, { initialShape: "circle", initialAngle: 0 });
+    const wRoot = root.querySelector("[data-math-widget]");
+    if (wRoot) {
+      if (topic.widget === "shape-rotator" && PHYS.createShapeRotator) {
+        widgetHandle = PHYS.createShapeRotator(wRoot, { initialShape: "circle", initialAngle: 0 });
+      } else if (topic.widget === "slope-lab" && PHYS.createSlopeLab) {
+        widgetHandle = PHYS.createSlopeLab(wRoot);
+      }
     }
 
     // Render progressive exercises
