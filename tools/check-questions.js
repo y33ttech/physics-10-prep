@@ -13,17 +13,19 @@ const ROOT = path.join(__dirname, "..");
 const ctx = {};
 ctx.window = ctx; // like a browser: window.PHYS is also the global PHYS
 vm.createContext(ctx);
-for (const f of ["data/curriculum.js", "data/questions.js", "data/exam.js", "data/lessons.js", "js/exam-core.js"]) {
+for (const f of ["data/curriculum.js", "data/questions.js", "data/exam.js", "data/lessons.js", "data/math-elementary.js", "data/math-secondary.js", "data/mistakes.js", "js/exam-core.js"]) {
   const src = fs.readFileSync(path.join(ROOT, f), "utf8");
   vm.runInContext(src, ctx, { filename: f });
 }
 const { questions, modules, skills, lessons } = ctx.window.PHYS;
+const mathGrades = (ctx.window.MATH_DATA && ctx.window.MATH_DATA.grades) || [];
+const mistakeCases = ctx.window.MISTAKES_DATA || [];
 
 let errors = 0;
 const fail = (id, msg) => { errors++; console.log(`✗ ${id}: ${msg}`); };
 
 // Stray control characters usually mean a LaTeX "\t" or "\f" got eaten
-for (const f of ["data/curriculum.js", "data/questions.js", "data/lessons.js"]) {
+for (const f of ["data/curriculum.js", "data/questions.js", "data/lessons.js", "data/math-elementary.js", "data/math-secondary.js", "data/mistakes.js"]) {
   const bad = (fs.readFileSync(path.join(ROOT, f), "utf8").match(/[\x00-\x08\x0b\x0c\x0e-\x1f\t]/g) || []).length;
   if (bad) fail(f, `${bad} control character(s) – probably a broken LaTeX escape`);
 }
@@ -183,6 +185,7 @@ for (const l of lessons) {
 // No Hebrew inside math: walk every evaluated string (incl. variant output) and look inside $…$ pairs
 function scanMath(where, value, seen = new Set()) {
   if (typeof value === "string") {
+    if (/[\x00-\x08\x0b\x0c\x0e-\x1f\t]/.test(value)) fail(where, `runtime control char (broken LaTeX escape?): ${JSON.stringify(value.slice(0, 60))}`);
     const re = /\$\$([\s\S]+?)\$\$|\$([^$]+?)\$/g;
     let m;
     while ((m = re.exec(value))) {
@@ -254,10 +257,66 @@ for (const m of modules) {
   console.log(`  ${m.id}: ${nl} lessons, ${n} questions, ${m.videos.length} videos, ${m.worked.length} worked examples`);
 }
 
+/* ---------- math 1–10 & spot the mistake ---------- */
+if (mathGrades.length !== 10) fail("math", `expected 10 grades (1–10), got ${mathGrades.length}`);
+const mathTopicIds = new Set();
+const mathExIds = new Set();
+const mistakeIds = new Set(mistakeCases.map((c) => c.id));
+for (const g of mathGrades) {
+  for (const t of g.topics) {
+    if (mathTopicIds.has(t.id)) fail(t.id, "duplicate math topic id");
+    mathTopicIds.add(t.id);
+  }
+}
+let mathExCount = 0;
+for (const g of mathGrades) {
+  scanMath(g.id, g);
+  for (const t of g.topics) {
+    if (!t.spark || !t.spark.options || !t.spark.options[t.spark.correctIndex] || !t.spark.reveal) fail(t.id, "invalid spark");
+    if (!t.whyNeed || !Array.isArray(t.whyWorks) || !t.whyWorks.length) fail(t.id, "missing whyNeed/whyWorks");
+    if (!Array.isArray(t.exercises) || t.exercises.length < 3) fail(t.id, "needs at least 3 progressive exercises");
+    const diffs = new Set(t.exercises.map((e) => e.difficulty));
+    if (!diffs.has(1) || !diffs.has(2) || !diffs.has(3)) fail(t.id, "exercises must cover difficulties 1, 2, and 3");
+    for (const c of t.connectors || []) {
+      if (c.target.startsWith("phys:")) {
+        if (!moduleIds.has(c.target.slice(5))) fail(t.id, `unknown physics connector ${c.target}`);
+      } else if (!mathTopicIds.has(c.target)) {
+        fail(t.id, `unknown math connector ${c.target}`);
+      }
+    }
+    for (const mid of t.relatedMistakes || []) {
+      if (!mistakeIds.has(mid)) fail(t.id, `unknown relatedMistake ${mid}`);
+    }
+    for (const ex of t.exercises) {
+      mathExCount++;
+      if (mathExIds.has(ex.id)) fail(ex.id, "duplicate math exercise id");
+      mathExIds.add(ex.id);
+      if (ex.type === "mcq") {
+        if (!ex.options || !ex.options[ex.correctIndex]) fail(ex.id, "missing mcq option");
+      } else if (ex.type === "numeric") {
+        if (typeof ex.correctAnswer !== "number" || !isFinite(ex.correctAnswer)) fail(ex.id, "invalid numeric answer");
+        checkMistakes(ex.id, ex);
+      } else fail(ex.id, `unknown exercise type ${ex.type}`);
+    }
+  }
+}
+const seenMistakes = new Set();
+for (const c of mistakeCases) {
+  scanMath(c.id, c);
+  if (seenMistakes.has(c.id)) fail(c.id, "duplicate mistake id");
+  seenMistakes.add(c.id);
+  if (!mathTopicIds.has(c.topicId)) fail(c.id, `unknown topicId ${c.topicId}`);
+  if (!Array.isArray(c.lines) || !c.lines[c.mistakeLine]) fail(c.id, "invalid mistakeLine");
+  if (!Array.isArray(c.whyOptions) || !c.whyOptions[c.whyCorrectIndex]) fail(c.id, "invalid whyCorrectIndex");
+  if (!c.correction || !c.explanation || !c.teacherMark) fail(c.id, "missing correction/explanation/teacherMark");
+}
+console.log(`  math 1-10: ${mathGrades.length} grades, ${mathTopicIds.size} topics, ${mathExCount} exercises`);
+console.log(`  mistakes:  ${mistakeCases.length} cases (${mistakeCases.filter((c) => c.realExam).length} from real exams)`);
+
 // The static copy in index.html must match the data
 const built = require("child_process").spawnSync(process.execPath, [path.join(__dirname, "build.js"), "--check"], { encoding: "utf8" });
 process.stdout.write(built.stdout || "");
 if (built.status !== 0) { errors++; process.stdout.write(built.stderr || ""); }
 
-console.log(errors ? `\n${errors} problem(s) found` : `\nAll ${questions.length} questions and ${lessons.length} lessons OK`);
+console.log(errors ? `\n${errors} problem(s) found` : `\nAll ${questions.length} physics Qs, ${lessons.length} lessons, ${mathTopicIds.size} math topics (${mathExCount} exercises) & ${mistakeCases.length} mistake cases OK`);
 process.exit(errors ? 1 : 0);

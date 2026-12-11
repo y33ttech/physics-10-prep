@@ -38,8 +38,11 @@
   PHYS.mastery.onChange(renderProgress);
 
   document.getElementById("reset-progress").addEventListener("click", () => {
-    if (!confirm("לאפס את כל ההתקדמות – שיעורים, תשובות וסרטונים?")) return;
-    PHYS.mastery.reset(); route();
+    if (!confirm("לאפס את כל ההתקדמות – פיזיקה, מתמטיקה ומשחק הטעויות?")) return;
+    PHYS.mastery.reset();
+    if (PHYS.mathView) PHYS.mathView.reset();
+    if (PHYS.mistakesGame) PHYS.mistakesGame.reset();
+    route();
   });
 
   /* ---------- theme ---------- */
@@ -203,12 +206,14 @@
   function renderHome() {
     const migrated = PHYS.mastery.lessonsDone() === 0 && PHYS.questions.some((q) => PHYS.mastery.isSolved(q.id));
     const cov = PHYS.mastery.coverage();
+    const ms = PHYS.mathView ? PHYS.mathView.summary() : { done: 0, total: 0, topics: 0, grades: 10 };
+    const mg = PHYS.mistakesGame ? PHYS.mistakesGame.summary() : { solved: 0, total: 0, points: 0 };
     view.innerHTML = `
       <section class="home-hero">
         <div class="hero-copy">
-          <div class="eyebrow">מעבדת פיזיקה · כיתה י'</div>
-          <h1>לא לשנן נוסחאות.<br><span class="marker">לראות</span> אותן קורות.</h1>
-          <p>${PHYS.lessons.length} שיעורים קצרים על וקטורים ותנועה. בכל שיעור מנחשים, בודקים בסימולציה, מבינים למה – ורק אז פותרים לבד.</p>
+          <div class="eyebrow">בגרויות אונליין · מתמטיקה א'–י' ופיזיקה י'</div>
+          <h1>לא לשנן נוסחאות.<br><span class="marker">להבין למה</span> הן קורות.</h1>
+          <p>מתחילים מסקרנות (לא מהגדרות יבשות!), מגלים למה כל חוק קיים, ומתרגלים בשלבים – עם סימולציות בפיזיקה, מסלול מתמטיקה מלא מכיתה א' עד י', ומיני-משחק בלשי של טעויות אמיתיות ממבחנים.</p>
         </div>
         <svg class="hero-figure" viewBox="0 0 260 200" aria-hidden="true">
           <defs><marker id="hh" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
@@ -219,10 +224,31 @@
         </svg>
       </section>
 
+      <section class="hub-grid" aria-label="מסלולי הלימוד החדשים">
+        <a class="hub-card hub-math" href="#math">
+          <div class="hub-kicker">${I("book")} מתמטיקה · כיתות א'–י'</div>
+          <h2>כל החומר מכיתה א' עד י' – עם ההסבר של ה"למה"</h2>
+          <p>${ms.topics} נושאים ו-${ms.total} תרגילים ברמת קושי עולה, כולל פירוק של $\\frac{x-1}{1-x}=-1$, נגזרות עם פרמטר, פולינומים וגיאומטריה י' – עם קישור ישיר לחומר קודם.</p>
+          <div class="hub-foot">
+            <span>נפתרו ${ms.done}/${ms.total} תרגילים</span>
+            <span class="hub-cta">למסלול מתמטיקה ${I("arrow-left")}</span>
+          </div>
+        </a>
+        <a class="hub-card hub-mistakes" href="#mistakes">
+          <div class="hub-kicker">${I("eye")} מיני-משחק בלשי</div>
+          <h2>אתר את הטעות! (כולל מבחנים אמיתיים)</h2>
+          <p>עברו שורה-שורה על מחברת תלמיד, תפסו איפה קרתה הטעות הראשונה – כמו $(kx^2)'=kx$, אלכסוני מקבילית, יחס $GO:OC$ וצמצום שברים – והסבירו למה.</p>
+          <div class="hub-foot">
+            <span>פוצחו ${mg.solved}/${mg.total} תיקים</span>
+            <span class="hub-cta">להתחיל לשחק ${I("arrow-left")}</span>
+          </div>
+        </a>
+      </section>
+
       <div class="home-top">
         ${nextStepCard()}
         <section class="panel mastery-panel">
-          <div class="panel-head"><h3>${I("chart")} מה אתם כבר יודעים</h3><span class="muted">נמדדו ${cov.assessed} מתוך ${cov.total}</span></div>
+          <div class="panel-head"><h3>${I("chart")} פיזיקה י' – מה אתם כבר יודעים</h3><span class="muted">נמדדו ${cov.assessed} מתוך ${cov.total}</span></div>
           <p class="muted small">נושא נמדד אחרי שתי שאלות שונות לפחות. ניסיון ראשון שווה הכי הרבה; חזרה על אותה שאלה מזיזה את הציון רק חלקית. לחצו על נושא לתרגול ממוקד.</p>
           ${PHYS.modules.map((m) => `<div class="mastery-module"><h4>${m.num}. ${m.short}</h4>${skillBars(m.id)}</div>`).join("")}
         </section>
@@ -230,24 +256,24 @@
       ${migrated ? `<div class="callout callout-info" style="margin-top:16px">האתר התעדכן! השאלות שפתרתם בעבר עדיין מסומנות, ומעכשיו נמדדת גם <strong>שליטה</strong> בכל נושא.</div>` : ""}
 
       <section class="home-section">
-        <div class="section-head"><h2>${I("route")} המסלול</h2><p>שלושה פרקים, כל אחד בונה על הקודם.</p></div>
+        <div class="section-head"><h2>${I("route")} מסלול פיזיקה י'</h2><p>שלושה פרקים, כל אחד בונה על הקודם.</p></div>
         ${journeyMap()}
       </section>
 
       <section class="home-section">
         <a class="exam-promo" href="#exam">
           <span class="exam-promo-icon">${I("pencil")}</span>
-          <span><strong>מוכנים לבדוק את עצמכם?</strong><span>מבחן מעורב בלי רמזים, עם שעון אופציונלי, ניקוד לכל סעיף ודוח מפורט בסוף.</span></span>
+          <span><strong>מוכנים לבדוק את עצמכם בפיזיקה?</strong><span>מבחן מעורב בלי רמזים, עם שעון אופציונלי, ניקוד לכל סעיף ודוח מפורט בסוף.</span></span>
           ${I("arrow-left")}
         </a>
       </section>
 
       <section class="home-section scope">
-        <div class="section-head"><h2>${I("doc")} מה יש כאן – ומה אין</h2></div>
+        <div class="section-head"><h2>${I("doc")} מה יש באתר</h2></div>
         <ul class="plain-list">
-          <li>${I("check")}<span>חיבור וחיסור וקטורים, רכיבים וזוויות.</span></li>
-          <li>${I("check")}<span>תנועה בקו ישר <strong>אופקי</strong>: מהירות קבועה ותאוצה קבועה, גרפים ובעיות מפגש.</span></li>
-          <li>${I("close")}<span>נפילה חופשית וזריקה אנכית – <strong>לא בחומר הזה</strong>.</span></li>
+          <li>${I("check")}<span><strong>מתמטיקה א'–י':</strong> כל החומר עם שאלות סקרנות, הסברי "למה", קישורים לכיתות קודמות ותרגילים ברמת קושי עולה.</span></li>
+          <li>${I("check")}<span><strong>אתר את הטעות:</strong> מיני-משחק בלשי עם ${mg.total} תיקים כולל טעויות אמיתיות ממבחנים בכיתה י'.</span></li>
+          <li>${I("check")}<span><strong>פיזיקה י':</strong> חיבור וחיסור וקטורים, רכיבים וזוויות, תנועה שוות מהירות ותאוצה קבועה אופקית (ללא נפילה חופשית).</span></li>
           <li>${I("warn")}<span>ההתקדמות נשמרת רק בדפדפן הזה, במכשיר הזה.</span></li>
         </ul>
       </section>`;
@@ -390,22 +416,28 @@
   function route() {
     active.forEach((s) => s.destroy && s.destroy());
     active = [];
-    const [modId, sub] = (location.hash || "#home").slice(1).split("/");
+    const [modId, ...rest] = (location.hash || "#home").slice(1).split("/");
+    const sub = rest.join("/");
     const m = PHYS.modules.find((x) => x.id === modId);
     const lesson = m && sub && PHYS.lessons.find((l) => l.id === sub && l.module === m.id);
     const exam = modId === "exam";
     const examRun = exam && sub === "run";
+    const isMath = modId === "math";
+    const isMistakes = modId === "mistakes";
     document.body.classList.toggle("in-workspace", !!lesson || examRun);
     view.classList.remove("view-enter");
     if (lesson) { view.innerHTML = ""; active.push(PHYS.renderLesson(view, lesson)); }
     else if (examRun) { view.innerHTML = ""; active.push(PHYS.renderExamRun(view)); }
     else if (exam && sub && sub.startsWith("report-")) active.push(PHYS.renderExamReport(view, +sub.slice(7) || 0));
     else if (exam) active.push(PHYS.renderExamHome(view));
+    else if (isMath && PHYS.mathView) PHYS.mathView.render(view, sub);
+    else if (isMistakes && PHYS.mistakesGame) PHYS.mistakesGame.render(view, sub);
     else if (m) renderModule(m);
     else renderHome();
     void view.offsetWidth; view.classList.add("view-enter");
+    const activeRoute = exam ? "exam" : isMath ? "math" : isMistakes ? "mistakes" : m ? m.id : "home";
     document.querySelectorAll(".tabs a").forEach((a) => {
-      const on = a.dataset.route === (exam ? "exam" : m ? m.id : "home");
+      const on = a.dataset.route === activeRoute;
       a.classList.toggle("active", on);
       if (on) {
         a.setAttribute("aria-current", "page");
@@ -413,7 +445,12 @@
         if (nav.scrollWidth > nav.clientWidth) a.scrollIntoView({ block: "nearest", inline: "nearest" });
       } else a.removeAttribute("aria-current");
     });
-    document.title = (lesson ? lesson.title + " · " : exam ? "מבחן · " : m ? m.short + " · " : "") + "מעבדת פיזיקה – כיתה י'";
+    const prefix = lesson ? lesson.title + " · "
+      : exam ? "מבחן · "
+      : isMath && PHYS.mathView ? PHYS.mathView.titleFor(sub) + " · "
+      : isMistakes ? "אתר את הטעות · "
+      : m ? m.short + " · " : "";
+    document.title = prefix + "בגרויות אונליין";
     if (m && !lesson && sub && sub.startsWith("practice-")) {
       currentQuiz.setSkill(sub.slice(9));
       document.getElementById("practice").scrollIntoView();

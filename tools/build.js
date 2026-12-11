@@ -16,8 +16,10 @@ const read = (f) => fs.readFileSync(path.join(ROOT, f), "utf8");
 const ctx = {};
 ctx.window = ctx;
 vm.createContext(ctx);
-for (const f of ["data/curriculum.js", "data/questions.js", "data/exam.js", "data/lessons.js"]) vm.runInContext(read(f), ctx, { filename: f });
+for (const f of ["data/curriculum.js", "data/questions.js", "data/exam.js", "data/lessons.js", "data/math-elementary.js", "data/math-secondary.js", "data/mistakes.js"]) vm.runInContext(read(f), ctx, { filename: f });
 const { modules, questions, difficultyLabel, lessons } = ctx.window.PHYS;
+const mathGrades = (ctx.window.MATH_DATA && ctx.window.MATH_DATA.grades) || [];
+const mistakeCases = ctx.window.MISTAKES_DATA || [];
 
 const letters = ["א", "ב", "ג", "ד", "ה"];
 const total = lessons.length;
@@ -74,17 +76,31 @@ function moduleHtml(m) {
 </section>`;
 }
 
+const mathTopicsTotal = mathGrades.reduce((n, g) => n + g.topics.length, 0);
+const mathExTotal = mathGrades.reduce((n, g) => n + g.topics.reduce((m, t) => m + t.exercises.length, 0), 0);
+const mathStaticHtml = `
+<section id="static-math">
+  <h2>מתמטיקה אינטואיטיבית – כיתות א'–י' (${mathTopicsTotal} נושאים · ${mathExTotal} תרגילים)</h2>
+  ${mathGrades.map((g) => `<article><h3>${g.he} – ${g.tagline}</h3><ul>${g.topics.map((t) => `<li><strong>${t.title}</strong>: ${t.tagline}</li>`).join("")}</ul></article>`).join("\n  ")}
+</section>
+<section id="static-mistakes">
+  <h2>מיני-משחק: אתר את הטעות (${mistakeCases.length} תיקים)</h2>
+  <ul>${mistakeCases.map((c) => `<li>[${c.gradeLabel}${c.realExam ? " · ממבחן אמיתי" : ""}] <strong>${c.title}</strong> – ${c.topicLabel}</li>`).join("")}</ul>
+</section>`;
+
 const staticHtml = `<!-- STATIC:START -->
 <div class="static-fallback">
-<h1>פיזיקה לכיתה י' – וקטורים וקינמטיקה</h1>
-<p>אתר ללמידה עצמית: ${modules.length} מודולים ו-${lessons.length} שיעורים מודרכים. בכל שיעור מנחשים, רואים את התופעה בסימולציה, מבינים למה, ופותרים לבד – כולל אתגרים בסימולציה שנבדקים אוטומטית. יש גם ${questions.length} שאלות תרגול (בחירה, מספר, בניית וקטור, קריאת גרף ופתרון בשלבים) עם משוב על כל טעות נפוצה, רמזים בשלבים ושאלות דומות להמשך תרגול, ${modules.reduce((n, m) => n + m.worked.length, 0)} דוגמאות פתורות ו-${modules.reduce((n, m) => n + m.videos.length, 0)} סרטונים. יש גם מצב מבחן: שאלות מעורבות בלי רמזים, שעון אופציונלי, ניקוד לכל סעיף ודוח מפורט בסוף. מדידת השליטה לפי נושא, הסימולציות, המבחן והבדיקה האוטומטית דורשים JavaScript.</p>
+<h1>בגרויות אונליין – מתמטיקה א'–י' ופיזיקה י'</h1>
+<p>אתר ללמידה עצמית ואינטואיטיבית: מתמטיקה כיתות א'–י' (${mathTopicsTotal} נושאים ו-${mathExTotal} תרגילים ברמת קושי עולה), מיני-משחק בלשי "אתר את הטעות" (${mistakeCases.length} תיקים כולל טעויות אמיתיות ממבחנים), וקורס פיזיקה לכיתה י' (${modules.length} מודולים, ${lessons.length} שיעורים מודרכים, ${questions.length} שאלות תרגול ומצב מבחן). הסימולציות, הבדיקה האוטומטית והמשחק דורשים JavaScript.</p>
+${mathStaticHtml.replace(/<(?![a-zA-Z\/!])/g, "&lt;")}
 ${modules.map(moduleHtml).join("\n").replace(/<(?![a-zA-Z\/!])/g, "&lt;")}
 </div>
 <!-- STATIC:END -->`;
 
 // Version stamp from the content of every local asset
-const assets = ["styles/custom.css", "data/exam.js", "js/exam-core.js", "js/exam.js", "js/icons.js", "js/sim-angle.js", "data/curriculum.js", "data/questions.js", "data/lessons.js", "js/sim-vectors.js",
-  "js/sim-kinematics.js", "js/mastery.js", "js/quiz-engine.js", "js/equation-picker.js", "js/lesson-engine.js", "js/app.js"];
+const assets = ["styles/custom.css", "data/exam.js", "js/exam-core.js", "js/exam.js", "js/icons.js", "js/sim-angle.js", "data/curriculum.js", "data/questions.js", "data/lessons.js",
+  "data/math-elementary.js", "data/math-secondary.js", "data/mistakes.js", "js/math-view.js", "js/mistakes-game.js",
+  "js/sim-vectors.js", "js/sim-kinematics.js", "js/mastery.js", "js/quiz-engine.js", "js/equation-picker.js", "js/lesson-engine.js", "js/app.js"];
 const hash = crypto.createHash("sha1");
 for (const a of assets) hash.update(read(a).replace(/\r\n/g, "\n"));
 const ver = hash.digest("hex").slice(0, 8);
