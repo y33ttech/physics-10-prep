@@ -1107,3 +1107,41 @@ body.in-workspace main { max-width: none; padding: 0; }
   border-radius: var(--radius-sm); border: 1.5px dashed var(--line); background: var(--paper);
 }
 .ex-svg { width: min(300px, 100%); height: auto; max-height: 155px; color: var(--ink); direction: ltr; }
+
+
+/* ===================== Feedback FAB & Modal ===================== */
+.feedback-fab {
+  position: fixed; bottom: 18px; left: 18px; z-index: 35;
+  display: inline-flex; align-items: center; gap: 7px; padding: 9px 15px; border-radius: 99px;
+  border: 1.5px solid var(--ink); background: var(--card); color: var(--heading);
+  font-weight: 600; font-size: .9rem; cursor: pointer;
+  box-shadow: 0 4px 0 var(--marker), var(--shadow); transition: transform .12s, box-shadow .12s;
+}
+.feedback-fab:hover { transform: translateY(-2px); box-shadow: 0 6px 0 var(--marker), var(--shadow); }
+.feedback-fab .icon { color: var(--vel); }
+body.in-workspace .feedback-fab { display: none; }
+
+.fb-dialog { max-width: 480px; }
+.fb-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+.fb-head h3 { margin: 0; display: flex; align-items: center; gap: 8px; }
+.fb-form { display: flex; flex-direction: column; gap: 12px; }
+.fb-moods { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.fb-mood { cursor: pointer; }
+.fb-mood input { position: absolute; opacity: 0; pointer-events: none; }
+.fb-mood span {
+  display: flex; align-items: center; justify-content: center; gap: 4px; text-align: center;
+  padding: 8px 6px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--paper);
+  font-size: .86rem; font-weight: 600; transition: border-color .15s, background .15s;
+}
+.fb-mood input:checked + span { border-color: var(--ink); background: color-mix(in srgb, var(--marker) 38%, var(--card)); }
+.fb-form textarea {
+  width: 100%; padding: 10px 12px; border-radius: 10px; border: 1.5px solid var(--border-strong);
+  background: var(--paper); color: var(--text); font: inherit; resize: vertical;
+}
+.fb-form textarea:focus { outline: none; border-color: var(--ink); }
+.fb-page-tag { word-break: break-all; }
+
+@media (max-width: 720px) {
+  .feedback-fab { bottom: 14px; left: 14px; padding: 8px 12px; font-size: .84rem; }
+  .fb-moods { grid-template-columns: 1fr; }
+}
