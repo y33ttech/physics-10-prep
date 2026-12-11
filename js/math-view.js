@@ -99,6 +99,7 @@ window.PHYS = window.PHYS || {};
         <div class="math-hero-stats">
           <span class="stat-chip">${I()("check")} נפתרו <strong>${sum.done}/${sum.total}</strong> תרגילים</span>
           <a class="btn btn-primary btn-sm" href="#mistakes">${I()("spark")} מיני-משחק: אתר את הטעות!</a>
+          <a class="btn btn-sm" href="#trinomial">${I()("target")} משחק: פיצוח טרינום!</a>
           <a class="btn btn-sm" href="#math/topic/g9-alg-frac">דוגמה: למה $\\frac{x-1}{1-x}=-1$?</a>
         </div>
       </section>
@@ -394,6 +395,13 @@ window.PHYS = window.PHYS || {};
               ${topic.breakdown.steps.map((s) => `<li>${s}</li>`).join("")}
             </ol>
           </div>
+        ` : ""}
+        ${topic.gameLink ? `
+          <a class="exam-promo" href="${topic.gameLink.href}" style="margin-top:16px">
+            <span class="exam-promo-icon">${I()("target")}</span>
+            <span><strong>${topic.gameLink.title}</strong><span>${topic.gameLink.desc}</span></span>
+            ${I()("arrow-left")}
+          </a>
         ` : ""}
       </section>
 

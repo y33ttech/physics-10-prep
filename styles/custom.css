@@ -929,3 +929,62 @@ body.in-workspace main { max-width: none; padding: 0; }
   .spark-card { padding: 18px; }
   .detective-hud { grid-template-columns: repeat(2, 1fr); }
 }
+
+
+/* ===================== Trinomial Mini-Game ===================== */
+.hub-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.hub-card.hub-trinomial { box-shadow: 0 5px 0 var(--vel), var(--shadow); }
+.hub-card.hub-trinomial:hover { box-shadow: 0 7px 0 var(--vel), var(--shadow); }
+.hub-card.hub-trinomial .hub-kicker { color: var(--vel); }
+
+.tri-rule-banner { margin-bottom: 16px; }
+.tri-levels { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 18px; }
+.tri-stage {
+  background: var(--card); border: 1.5px solid var(--ink); border-radius: 18px; padding: 26px 22px;
+  box-shadow: 0 6px 0 var(--vel), var(--shadow); max-width: 780px; margin: 0 auto;
+}
+.tri-level-desc { text-align: center; color: var(--text-dim); font-size: .95rem; margin-bottom: 8px; }
+.tri-expr { font-size: clamp(1.5rem, 3.8vw, 2.2rem); text-align: center; padding: 12px 10px; background: var(--paper); border: 1.5px solid var(--line); border-radius: var(--radius-sm); margin-bottom: 16px; }
+.tri-a-step { margin-bottom: 16px; }
+.tri-targets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-width: 440px; margin: 0 auto 20px; }
+.tri-target {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px;
+  border-radius: var(--radius-sm); border: 1.5px solid var(--line); background: var(--paper);
+}
+.tri-target span { font-size: .86rem; color: var(--text-dim); font-weight: 600; }
+.tri-target strong { font-family: var(--mono); font-size: 1.65rem; }
+.tt-prod { border-top: 4px solid var(--acc); }
+.tt-prod strong { color: var(--acc); }
+.tt-sum { border-top: 4px solid var(--vel); }
+.tt-sum strong { color: var(--vel); }
+
+.tri-brackets { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; font-family: var(--mono); font-size: 1.45rem; font-weight: 700; }
+.tri-lead { color: var(--res); margin-inline-end: 2px; }
+.tri-par { color: var(--heading); }
+.tri-inp {
+  width: 68px; height: 48px; text-align: center; border-radius: 10px;
+  border: 2px solid var(--ink); background: var(--paper); color: var(--heading);
+  font-family: var(--mono); font-size: 1.35rem; font-weight: 700;
+}
+.tri-inp:focus { outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--marker) 55%, transparent); }
+
+.tri-pairs-box { margin-top: 16px; }
+.tri-pairs-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.pair-chip {
+  display: inline-flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 14px;
+  border-radius: 10px; border: 1.5px solid var(--border-strong); background: var(--card); cursor: pointer;
+  transition: border-color .15s, transform .1s;
+}
+.pair-chip:hover { border-color: var(--ink); transform: translateY(-1px); background: color-mix(in srgb, var(--marker) 22%, var(--card)); }
+.pair-sum { font-size: .85rem; color: var(--text-dim); }
+.pair-sum strong { color: var(--vel); }
+
+@media (max-width: 1080px) {
+  .hub-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 720px) {
+  .hub-grid { grid-template-columns: 1fr; }
+  .tri-stage { padding: 18px 14px; }
+  .tri-brackets { font-size: 1.2rem; }
+  .tri-inp { width: 56px; height: 42px; font-size: 1.15rem; }
+}

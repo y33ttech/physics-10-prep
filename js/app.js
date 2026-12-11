@@ -38,10 +38,11 @@
   PHYS.mastery.onChange(renderProgress);
 
   document.getElementById("reset-progress").addEventListener("click", () => {
-    if (!confirm("לאפס את כל ההתקדמות – פיזיקה, מתמטיקה ומשחק הטעויות?")) return;
+    if (!confirm("לאפס את כל ההתקדמות – פיזיקה, מתמטיקה והמיני-משחקים?")) return;
     PHYS.mastery.reset();
     if (PHYS.mathView) PHYS.mathView.reset();
     if (PHYS.mistakesGame) PHYS.mistakesGame.reset();
+    if (PHYS.trinomialGame) PHYS.trinomialGame.reset();
     route();
   });
 
@@ -208,6 +209,7 @@
     const cov = PHYS.mastery.coverage();
     const ms = PHYS.mathView ? PHYS.mathView.summary() : { done: 0, total: 0, topics: 0, grades: 10 };
     const mg = PHYS.mistakesGame ? PHYS.mistakesGame.summary() : { solved: 0, total: 0, points: 0 };
+    const tg = PHYS.trinomialGame ? PHYS.trinomialGame.summary() : { solved: 0, points: 0 };
     view.innerHTML = `
       <section class="home-hero">
         <div class="hero-copy">
@@ -241,6 +243,15 @@
           <div class="hub-foot">
             <span>פוצחו ${mg.solved}/${mg.total} תיקים</span>
             <span class="hub-cta">להתחיל לשחק ${I("arrow-left")}</span>
+          </div>
+        </a>
+        <a class="hub-card hub-trinomial" href="#trinomial">
+          <div class="hub-kicker">${I("target")} מיני-משחק · כיתה ט'</div>
+          <h2>פיצוח טרינום! (סכום ומכפלה)</h2>
+          <p>בדיקה מהירה בראש כמו $x^2+5x+6$: מפרקים את $6$ לזוגות כפל ($6\cdot 1, \; 2\cdot 3$) ומוצאים מי נותן $5$ בסכום – ב-4 רמות קושי עולות!</p>
+          <div class="hub-foot">
+            <span>פוצחו ${tg.solved} טרינומים · ${tg.points} נק׳</span>
+            <span class="hub-cta">לשחק עכשיו ${I("arrow-left")}</span>
           </div>
         </a>
       </section>
@@ -424,6 +435,7 @@
     const examRun = exam && sub === "run";
     const isMath = modId === "math";
     const isMistakes = modId === "mistakes";
+    const isTrinomial = modId === "trinomial";
     document.body.classList.toggle("in-workspace", !!lesson || examRun);
     view.classList.remove("view-enter");
     if (lesson) { view.innerHTML = ""; active.push(PHYS.renderLesson(view, lesson)); }
@@ -432,10 +444,11 @@
     else if (exam) active.push(PHYS.renderExamHome(view));
     else if (isMath && PHYS.mathView) PHYS.mathView.render(view, sub);
     else if (isMistakes && PHYS.mistakesGame) PHYS.mistakesGame.render(view, sub);
+    else if (isTrinomial && PHYS.trinomialGame) PHYS.trinomialGame.render(view);
     else if (m) renderModule(m);
     else renderHome();
     void view.offsetWidth; view.classList.add("view-enter");
-    const activeRoute = exam ? "exam" : isMath ? "math" : isMistakes ? "mistakes" : m ? m.id : "home";
+    const activeRoute = exam ? "exam" : (isMath || isTrinomial) ? "math" : isMistakes ? "mistakes" : m ? m.id : "home";
     document.querySelectorAll(".tabs a").forEach((a) => {
       const on = a.dataset.route === activeRoute;
       a.classList.toggle("active", on);
@@ -449,6 +462,7 @@
       : exam ? "מבחן · "
       : isMath && PHYS.mathView ? PHYS.mathView.titleFor(sub) + " · "
       : isMistakes ? "אתר את הטעות · "
+      : isTrinomial ? "פיצוח טרינום · "
       : m ? m.short + " · " : "";
     document.title = prefix + "בגרויות אונליין";
     if (m && !lesson && sub && sub.startsWith("practice-")) {
