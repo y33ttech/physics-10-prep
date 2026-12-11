@@ -99,10 +99,10 @@ window.PHYS = window.PHYS || {};
         <p>${sum.grades} כיתות, ${sum.topics} נושאים ו-${sum.total} תרגילים ברמת קושי עולה – בהתאמה ל<a href="https://mathematics-elementary.education.gov.il/" target="_blank" rel="noopener">תוכנית היסודי</a>, ל<a href="https://pop.education.gov.il/tchumey_daat/matmatika/chativat-beynayim/teaching-mathematics/tohnit-limudim/" target="_blank" rel="noopener">תוכנית חטיבת הביניים</a> ול<a href="https://meyda.education.gov.il/files/Pop/0files/matmatika/Chativa-Elyona/mafmar/hozer-mafmar-tashpaz.pdf" target="_blank" rel="noopener">חוזר המפמ״ר לתשפ״ז</a>: הבנה מושגית, קדם אנליזה, אוריינות וקישוריות בין תחומים.</p>
         <div class="math-hero-stats">
           <span class="stat-chip">${I()("check")} נפתרו <strong>${sum.done}/${sum.total}</strong> תרגילים</span>
-          <a class="btn btn-primary btn-sm" href="#mistakes">${I()("spark")} מיני-משחק: אתר את הטעות!</a>
-          <a class="btn btn-sm" href="#trinomial">${I()("target")} משחק: פיצוח טרינום!</a>
-          <a class="btn btn-sm" href="#slope">${I()("chart")} משחק: מציאת שיפועים!</a>
-          <a class="btn btn-sm" href="#math/topic/g9-alg-frac">דוגמה: למה $\\frac{x-1}{1-x}=-1$?</a>
+          <a class="btn btn-primary btn-sm" href="#games">${I()("trophy")} אולם המשחקים (10 משחקים א'–י')</a>
+          <a class="btn btn-sm" href="#games/derivatives">${I()("spark")} נגזרות</a>
+          <a class="btn btn-sm" href="#games/domains">${I()("compass")} תחום הגדרה</a>
+          <a class="btn btn-sm" href="#mistakes">${I()("eye")} אתר את הטעות</a>
         </div>
       </section>
 
@@ -190,6 +190,8 @@ window.PHYS = window.PHYS || {};
     const next = grades[idx + 1];
     const p = gradeProgress(grade);
 
+      const gradeGames = PHYS.gamesHub ? PHYS.gamesHub.forGrade(grade.id) : [];
+
     root.innerHTML = `
       ${gradeBarHtml(grade.id)}
       <header class="module-hero" style="--mod:${grade.color}">
@@ -205,6 +207,13 @@ window.PHYS = window.PHYS || {};
           <div class="grade-bar-track"><i style="width:${p.total ? Math.round((p.done / p.total) * 100) : 0}%"></i></div>
         </div>
       </header>
+
+      ${gradeGames.length ? `
+        <section class="grade-games-strip" aria-label="משחקים מומלצים לכיתה זו">
+          <span class="gg-label">${I()("trophy")} משחקים ל${grade.he}:</span>
+          ${gradeGames.map((gm) => `<a class="qg-pill" href="${gm.href}">${I()(gm.icon)} ${gm.title}</a>`).join("")}
+        </section>
+      ` : ""}
 
       <section class="page-section">
         <div class="section-head"><h2>נושאי הלימוד ב${grade.he}</h2><p>בחרו נושא כדי להתחיל משאלת סקרנות קצרה, להבין את ה"למה", ולתרגל ברמת קושי עולה.</p></div>

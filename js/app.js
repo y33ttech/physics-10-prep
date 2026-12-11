@@ -47,9 +47,8 @@
         <a href="#home" data-route="home" class="tab-back">${I("arrow-right")} בית</a>
         <span class="tab-sep" aria-hidden="true"></span>
         <a href="#math" data-route="math" class="tab-math">מתמטיקה</a>
+        <a href="#games" data-route="games" class="tab-games">משחקים</a>
         <a href="#mistakes" data-route="mistakes" class="tab-mistakes">אתר את הטעות</a>
-        <a href="#trinomial" data-route="trinomial" class="tab-tri">טרינום</a>
-        <a href="#slope" data-route="slope" class="tab-slope">שיפועים</a>
         <a href="#physics" data-route="physics" class="tab-switch">לפיזיקה</a>`;
     } else {
       mainTabs.innerHTML = `
@@ -101,6 +100,7 @@
     if (PHYS.mistakesGame) PHYS.mistakesGame.reset();
     if (PHYS.trinomialGame) PHYS.trinomialGame.reset();
     if (PHYS.slopeGame) PHYS.slopeGame.reset();
+    if (PHYS.gamesHub) PHYS.gamesHub.resetAll();
     route();
   });
 
@@ -282,8 +282,9 @@
   function renderHome() {
     const ms = PHYS.mathView ? PHYS.mathView.summary() : { done: 0, total: 0, topics: 0, grades: 10 };
     const mg = PHYS.mistakesGame ? PHYS.mistakesGame.summary() : { solved: 0, total: 0 };
-    const tg = PHYS.trinomialGame ? PHYS.trinomialGame.summary() : { solved: 0 };
-    const sg = PHYS.slopeGame ? PHYS.slopeGame.summary() : { solved: 0 };
+    const gh = PHYS.gamesHub ? PHYS.gamesHub.summary() : { solved: 0, count: 10 };
+    const dg = PHYS.derivativesGame ? PHYS.derivativesGame.summary() : { solved: 0 };
+    const domg = PHYS.domainsGame ? PHYS.domainsGame.summary() : { solved: 0 };
     const physDone = PHYS.mastery.lessonsDone(), physTotal = PHYS.lessons.length;
 
     view.innerHTML = `
@@ -304,7 +305,7 @@
           <ul class="subject-bullets">
             <li>${I("check")}<span><strong>${ms.grades} כיתות · ${ms.topics} נושאים</strong> ו-${ms.total} תרגילים ברמת קושי עולה</span></li>
             <li>${I("check")}<span>שאלת סקרנות לפני כל הגדרה + קישור לחומר קודם</span></li>
-            <li>${I("check")}<span>כולל מיני-משחקים: <strong>אתר את הטעות</strong> ו<strong>פיצוח טרינום</strong></span></li>
+            <li>${I("check")}<span>כולל <strong>${gh.count} מיני-משחקים לכל הכיתות</strong> (נגזרות, תחום הגדרה, שיפועים, טרינום ועוד)</span></li>
           </ul>
           <div class="subject-foot">
             <span class="subject-prog">תרגילים: ${ms.done}/${ms.total} · תיקי טעויות: ${mg.solved}/${mg.total}</span>
@@ -333,9 +334,10 @@
 
       <section class="quick-games" aria-label="גישה מהירה למיני-משחקים">
         <span class="qg-label">${I("spark")} בא לך תרגול קצר ומהיר?</span>
+        <a class="qg-pill" href="#games">${I("trophy")} כל ${gh.count} המשחקים (א'–י')</a>
+        <a class="qg-pill" href="#games/derivatives">${I("spark")} מרתון נגזרות <small>(${dg.solved})</small></a>
+        <a class="qg-pill" href="#games/domains">${I("compass")} תחום הגדרה <small>(${domg.solved})</small></a>
         <a class="qg-pill" href="#mistakes">${I("eye")} אתר את הטעות! <small>(${mg.solved}/${mg.total})</small></a>
-        <a class="qg-pill" href="#trinomial">${I("target")} פיצוח טרינום! <small>(${tg.solved} פוצחו)</small></a>
-        <a class="qg-pill" href="#slope">${I("chart")} מציאת שיפועים! <small>(${sg.solved} פוצחו)</small></a>
         <a class="qg-pill" href="#exam">${I("pencil")} מבחן בפיזיקה</a>
       </section>`;
     PHYS.renderMath(view);
@@ -543,7 +545,8 @@
     const isMistakes = modId === "mistakes";
     const isTrinomial = modId === "trinomial";
     const isSlope = modId === "slope";
-    const realm = (isPhysicsHome || m || exam) ? "physics" : (isMath || isMistakes || isTrinomial || isSlope) ? "math" : "home";
+    const isGames = modId === "games";
+    const realm = (isPhysicsHome || m || exam) ? "physics" : (isMath || isMistakes || isTrinomial || isSlope || isGames) ? "math" : "home";
     document.body.classList.toggle("in-workspace", !!lesson || examRun);
     view.classList.remove("view-enter");
     if (lesson) { view.innerHTML = ""; active.push(PHYS.renderLesson(view, lesson)); }
@@ -552,6 +555,7 @@
     else if (exam) active.push(PHYS.renderExamHome(view));
     else if (isPhysicsHome) renderPhysicsHome();
     else if (isMath && PHYS.mathView) { const h = PHYS.mathView.render(view, sub); if (h) active.push(h); }
+    else if (isGames && PHYS.gamesHub) PHYS.gamesHub.render(view, sub);
     else if (isMistakes && PHYS.mistakesGame) PHYS.mistakesGame.render(view, sub);
     else if (isTrinomial && PHYS.trinomialGame) PHYS.trinomialGame.render(view);
     else if (isSlope && PHYS.slopeGame) PHYS.slopeGame.render(view);
@@ -562,14 +566,14 @@
       : isPhysicsHome ? "physics"
       : isMath ? "math"
       : isMistakes ? "mistakes"
-      : isTrinomial ? "trinomial"
-      : isSlope ? "slope"
+      : (isGames || isTrinomial || isSlope) ? "games"
       : m ? m.id : "home";
     renderTopbar(realm, activeRoute);
     const prefix = lesson ? lesson.title + " · "
       : exam ? "מבחן · "
       : isPhysicsHome ? "פיזיקה י' · "
       : isMath && PHYS.mathView ? PHYS.mathView.titleFor(sub) + " · "
+      : isGames && PHYS.gamesHub ? PHYS.gamesHub.titleFor(sub) + " · "
       : isMistakes ? "אתר את הטעות · "
       : isTrinomial ? "פיצוח טרינום · "
       : isSlope ? "מציאת שיפועים · "

@@ -1294,3 +1294,75 @@ body.in-workspace .fb-banner { display: none; }
   .trig-lab-body { grid-template-columns: 1fr; }
   .trig-ratios { grid-template-columns: 1fr; }
 }
+
+
+/* ===================== Math Games Arcade (#games) & Calc/Level Games ===================== */
+.tabs a.tab-games { color: var(--vel); font-weight: 700; }
+
+.arcade-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 16px; margin-top: 16px;
+}
+.arcade-card {
+  display: flex; flex-direction: column; gap: 10px; padding: 18px 20px;
+  border-radius: 16px; border: 1.5px solid var(--line); background: var(--card);
+  text-decoration: none; color: inherit; box-shadow: var(--shadow);
+  border-top: 4px solid var(--mod, var(--ink));
+  transition: transform .12s, border-color .15s, box-shadow .15s;
+}
+.arcade-card:hover {
+  transform: translateY(-2px); border-color: var(--ink);
+  box-shadow: 0 6px 0 var(--marker), var(--shadow);
+}
+.arcade-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.arcade-icon {
+  width: 38px; height: 38px; border-radius: 10px; flex-shrink: 0;
+  display: grid; place-items: center; font-size: 1.15rem;
+  background: color-mix(in srgb, var(--mod, var(--ink)) 14%, var(--paper));
+  color: var(--mod, var(--ink));
+}
+.arcade-badges { display: flex; flex-wrap: wrap; gap: 5px; justify-content: flex-end; }
+.tag-accent {
+  background: color-mix(in srgb, var(--marker) 45%, var(--card));
+  border-color: var(--ink); color: var(--heading); font-weight: 600;
+}
+.arcade-card h3 { font-family: var(--display); font-weight: 400; font-size: 1.28rem; margin: 2px 0 0; }
+.arcade-card p { margin: 0; color: var(--text-dim); font-size: .93rem; flex: 1; }
+.arcade-foot {
+  display: flex; align-items: center; justify-content: space-between;
+  padding-top: 10px; border-top: 1px dashed var(--line); font-size: .88rem;
+}
+.arcade-go { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; color: var(--heading); }
+
+.grade-games-strip {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  padding: 12px 16px; margin: 16px 0 6px; border-radius: var(--radius);
+  border: 1.5px dashed var(--ink);
+  background: color-mix(in srgb, var(--marker) 18%, var(--card));
+}
+.gg-label { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: var(--heading); font-size: .94rem; }
+
+.calc-game-stage {
+  background: var(--card); border: 1.5px solid var(--ink); border-radius: 18px;
+  padding: 24px 26px; box-shadow: 0 6px 0 var(--marker), var(--shadow); max-width: 820px;
+}
+.calc-stage-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px; }
+.calc-prompt { font-size: 1.08rem; margin: 0 0 10px; font-weight: 500; }
+.calc-display {
+  padding: 12px 16px; margin: 10px 0 16px; border-radius: var(--radius-sm);
+  border: 1.5px solid var(--line); background: var(--paper);
+  text-align: center; font-size: 1.25rem; overflow-x: auto;
+}
+.calc-display .katex-display { margin: .2em 0; }
+.calc-mcq { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+
+.domain-line-wrap {
+  display: flex; justify-content: center; margin: 6px 0 16px; padding: 10px;
+  border-radius: var(--radius-sm); border: 1.5px solid var(--line); background: var(--paper);
+}
+.domain-svg { width: min(440px, 100%); height: auto; direction: ltr; display: block; }
+
+@media (max-width: 720px) {
+  .calc-game-stage { padding: 18px 16px; }
+  .calc-mcq { grid-template-columns: 1fr; }
+}

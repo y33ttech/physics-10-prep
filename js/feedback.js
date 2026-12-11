@@ -69,6 +69,10 @@ window.PHYS = window.PHYS || {};
       return { subject: "מתמטיקה · מציאת שיפועים", area: "מיני-משחק: מציאת שיפועים", shortArea: "מציאת שיפועים" };
     }
 
+    if (modId === "games" && PHYS.gamesHub) {
+      return PHYS.gamesHub.contextFor(sub);
+    }
+
     if (modId === "physics") {
       return { subject: "פיזיקה י'", area: "פיזיקה י' · מסך ראשי", shortArea: "פיזיקה י'" };
     }

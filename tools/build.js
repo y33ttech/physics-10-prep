@@ -99,7 +99,7 @@ ${modules.map(moduleHtml).join("\n").replace(/<(?![a-zA-Z\/!])/g, "&lt;")}
 
 // Version stamp from the content of every local asset
 const assets = ["styles/custom.css", "data/exam.js", "js/exam-core.js", "js/exam.js", "js/icons.js", "js/sim-angle.js", "js/sim-shapes.js", "js/sim-slope.js", "js/sim-trig.js", "data/curriculum.js", "data/questions.js", "data/lessons.js",
-  "data/math-elementary.js", "data/math-secondary.js", "data/math-figures.js", "data/mistakes.js", "js/math-view.js", "js/mistakes-game.js", "js/trinomial-game.js", "js/slope-game.js", "js/feedback.js",
+  "data/math-elementary.js", "data/math-secondary.js", "data/math-figures.js", "data/mistakes.js", "js/math-view.js", "js/mistakes-game.js", "js/trinomial-game.js", "js/slope-game.js", "js/games-calc.js", "js/games-levels.js", "js/games-hub.js", "js/feedback.js",
   "js/sim-vectors.js", "js/sim-kinematics.js", "js/mastery.js", "js/quiz-engine.js", "js/equation-picker.js", "js/lesson-engine.js", "js/app.js"];
 const hash = crypto.createHash("sha1");
 for (const a of assets) hash.update(read(a).replace(/\r\n/g, "\n"));
