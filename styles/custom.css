@@ -141,7 +141,7 @@ strong { font-weight: 700; color: var(--heading); }
   backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
   border-bottom: 1.5px solid var(--line);
 }
-.topbar-inner { max-width: 1240px; margin: 0 auto; padding: 10px 18px; display: flex; align-items: center; gap: 14px; }
+.topbar-inner { max-width: 1320px; margin: 0 auto; padding: 10px 18px; display: flex; align-items: center; gap: 14px; }
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; flex-shrink: 0; }
 .brand-mark { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; background: var(--ink); color: var(--marker); }
 .brand-text { font-family: var(--display); font-size: 1.18rem; line-height: 1.05; color: var(--heading); display: flex; flex-direction: column; }
@@ -1415,7 +1415,7 @@ body.input-focused .feedback-fab-wrap {
 
 /* ===================== T-Style / V-Style Learning Mode Switcher & Layout ===================== */
 .steps { background: var(--card); }
-@media (max-width: 1380px) { .progress-wrap { display: none; } }
+.progress-wrap { display: none !important; }
 
 .style-toggle {
   display: inline-flex; align-items: center; padding: 2px; border-radius: 99px;
