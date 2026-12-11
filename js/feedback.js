@@ -15,9 +15,16 @@ window.PHYS = window.PHYS || {};
   const PHYS = window.PHYS;
   const I = () => PHYS.icon;
 
-  // Paste your own Tally form ID here (e.g. "mZ3x9K")
-  const TALLY_FORM_ID = "";
+  // Live Tally form ID for bagruyot.online (https://tally.so/r/M1AbVk)
+  const TALLY_FORM_ID = "M1AbVk";
   const GITHUB_ISSUES_URL = "https://github.com/y33ttech/physics-10-prep/issues/new";
+
+  function currentSubject() {
+    const h = (location.hash || "#home").slice(1).split("/")[0];
+    if (h === "math" || h === "mistakes" || h === "trinomial") return "מתמטיקה";
+    if (h === "physics" || h === "vectors" || h === "velocity" || h === "acceleration" || h === "exam") return "פיזיקה";
+    return "דף הבית";
+  }
 
   let tallyLoading = null;
   function loadTally() {
@@ -98,16 +105,21 @@ window.PHYS = window.PHYS || {};
         Tally.openPopup(formId, {
           layout: "modal",
           width: 480,
-          autoClose: 1000,
+          autoClose: 1500,
           hiddenFields: {
             page: location.href,
-            route: location.hash || "#home",
+            subject: currentSubject(),
             title: document.title
           }
         });
       })
       .catch(() => {
-        window.open(`https://tally.so/r/${encodeURIComponent(formId)}?page=${encodeURIComponent(location.href)}`, "_blank", "noopener");
+        const qs = new URLSearchParams({
+          page: location.href,
+          subject: currentSubject(),
+          title: document.title
+        }).toString();
+        window.open(`https://tally.so/r/${encodeURIComponent(formId)}?${qs}`, "_blank", "noopener");
       });
   }
 
@@ -118,8 +130,8 @@ window.PHYS = window.PHYS || {};
       fab.type = "button";
       fab.id = "feedback-fab";
       fab.className = "feedback-fab";
-      fab.setAttribute("aria-label", "שליחת משוב או בקשה");
-      fab.innerHTML = `${I()("chat")}<span>משוב / בקשה</span>`;
+      fab.setAttribute("aria-label", "יש לכם משוב? שליחת משוב או בקשה");
+      fab.innerHTML = `${I()("chat")}<span>יש לכם משוב?</span>`;
       fab.addEventListener("click", openFeedback);
       document.body.appendChild(fab);
     }
